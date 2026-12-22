@@ -74,7 +74,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=${{ env.IMAGE_NAME }}
 
       - name: Deploy to VPS
-        uses: appleboy/ssh-action@v1
+        uses: appleboy/ssh-action@v1.8.2
         env:
           IMAGE_TAG: ${{ env.IMAGE_TAG }}
           DEPLOY_DIR: ${{ env.DEPLOY_DIR }}
