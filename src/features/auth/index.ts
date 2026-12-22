@@ -1,0 +1,22 @@
+// Public API of the auth feature. Other modules import only from here.
+export { useLogin, useLogout } from './hooks/use-auth-mutations'
+export { readValueObject, toAuthTokens, toAuthUser } from './mappers'
+export { authGuestRoutes, authProtectedRoutes } from './routes'
+export {
+  ACCOUNT_LOCKED_CODE,
+  endSession,
+  initializeSession,
+  refreshMyPermissions,
+  setupAuthBridge,
+  signOut,
+  startSession,
+  USER_LOCKED_CODE,
+} from './session'
+export type {
+  LoginRequest,
+  LoginResponse,
+  RefreshTokenRequest,
+  TokenPairDto,
+  UserInfoDto,
+  ValueObject,
+} from './types'
