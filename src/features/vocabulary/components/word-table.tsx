@@ -9,8 +9,9 @@ import {
   useServerTableState,
 } from '@/components/data-table'
 import { PART_OF_SPEECH_OPTIONS, wordPath } from '../constants'
-import { useDeleteWord, useTopics, useWords } from '../hooks/use-vocabulary'
+import { useDeleteWord, useLoadWord, useTopics, useWords } from '../hooks/use-vocabulary'
 import { PARTS_OF_SPEECH, type PartOfSpeech, type WordSummary } from '../types'
+import { getMainPronunciation } from '../utils/word-audio'
 import { getWordColumns } from './word-columns'
 
 const DEFAULT_SORTING = [{ id: 'createdAt', desc: true }]
@@ -48,6 +49,7 @@ export function WordTable() {
   const navigate = useNavigate()
   const confirm = useConfirm()
   const { mutateAsync: removeWord } = useDeleteWord()
+  const loadWord = useLoadWord()
   const { data: topics } = useTopics()
   const { topicId, partOfSpeech, setFilters } = useWordFilters()
 
@@ -61,6 +63,7 @@ export function WordTable() {
   const columns = useMemo(
     () =>
       getWordColumns({
+        loadPronunciation: async (word) => getMainPronunciation(await loadWord(word.id)),
         onEdit: (word) => navigate(wordPath(word.id)),
         onDelete: (word: WordSummary) =>
           void confirm({
@@ -72,7 +75,7 @@ export function WordTable() {
             onConfirm: () => removeWord(word.id),
           }),
       }),
-    [navigate, confirm, removeWord],
+    [navigate, confirm, removeWord, loadWord],
   )
 
   const table = useDataTable({

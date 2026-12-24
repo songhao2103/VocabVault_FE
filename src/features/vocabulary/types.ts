@@ -81,13 +81,25 @@ export interface WordSense {
   examples: WordExample[]
 }
 
+export interface AudioAttribution {
+  author: string | null
+  /** e.g. "CC BY-SA 3.0" */
+  license: string
+  licenseUrl: string | null
+  /** Original page on Wikimedia Commons. */
+  sourceUrl: string
+}
+
 export interface WordPronunciation {
   id: string
   wordFormId: string
   accent: Accent
   ipa: string
+  /** Often null right after saving: the server looks for a recording in the background. */
   audioUrl: string | null
   audioSource: AudioSource | null
+  /** Set when the server found the recording: the credits must be displayed. */
+  audioAttribution: AudioAttribution | null
 }
 
 export interface WordForm {

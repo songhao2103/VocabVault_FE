@@ -55,6 +55,7 @@ const baseline: WordDetail = {
           ipa: '/riːd/',
           audioUrl: 'https://cdn/x.mp3',
           audioSource: 'Manual',
+          audioAttribution: null,
         },
       ],
     },
@@ -102,7 +103,7 @@ describe('saveWordChanges', () => {
     expect(requests).toBe(0)
   })
 
-  it('keeps audio fields untouched (no audio UI yet)', async () => {
+  it('sends the saved audio back when a pronunciation is edited', async () => {
     const api = createApi()
     const values = toWordEditorValues(baseline)
     values.forms = values.forms.map((form) => ({

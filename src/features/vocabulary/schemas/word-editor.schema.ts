@@ -2,11 +2,12 @@ import { z } from 'zod'
 import { LIMITS } from '../constants'
 import {
   ACCENTS,
-  AUDIO_SOURCES,
   FORM_TYPES,
   PARTS_OF_SPEECH,
   type CreateWordRequest,
+  type PronunciationRequest,
   type WordDetail,
+  type WordPronunciation,
 } from '../types'
 
 /**
@@ -29,9 +30,6 @@ const requiredEnum = <const T extends readonly [string, ...string[]]>(values: T,
     .min(1, `Vui lòng chọn ${label}`)
     .pipe(z.enum(values, { error: `${label} không hợp lệ` }))
 
-const optionalEnum = <const T extends readonly [string, ...string[]]>(values: T) =>
-  z.union([z.literal(''), z.enum(values)])
-
 const exampleSchema = z.object({
   serverId: z.string().optional(),
   englishText: required('Câu tiếng Anh', LIMITS.exampleText),
@@ -48,13 +46,11 @@ const senseSchema = z.object({
   examples: z.array(exampleSchema),
 })
 
+/** Audio is not a field: the server fills it in, at any time after saving. */
 const pronunciationSchema = z.object({
   serverId: z.string().optional(),
   accent: requiredEnum(ACCENTS, 'giọng'),
   ipa: required('IPA', LIMITS.ipa),
-  // No UI yet (audio box is a placeholder): carried through untouched.
-  audioUrl: z.string(),
-  audioSource: optionalEnum(AUDIO_SOURCES),
 })
 
 const formVariantSchema = z.object({
@@ -119,8 +115,6 @@ export const emptySense = (): SenseValues => ({
 export const emptyPronunciation = (accent = ''): PronunciationValues => ({
   accent,
   ipa: '',
-  audioUrl: '',
-  audioSource: '',
 })
 
 export const emptyFormVariant = (formType = '', formText = ''): FormVariantValues => ({
@@ -171,8 +165,6 @@ export function toWordEditorValues(word: WordDetail): WordEditorValues {
         serverId: pronunciation.id,
         accent: pronunciation.accent,
         ipa: pronunciation.ipa,
-        audioUrl: pronunciation.audioUrl ?? '',
-        audioSource: pronunciation.audioSource ?? '',
       })),
     })),
     topicIds: word.topics.map((topic) => topic.id),
@@ -199,11 +191,15 @@ export const toFormRequest = (form: FormVariantOutput) => ({
   note: nullable(form.note),
 })
 
-export const toPronunciationRequest = (pronunciation: PronunciationOutput) => ({
+/** `saved`: server version, whose audio is sent back unchanged (null = automatic). */
+export const toPronunciationRequest = (
+  pronunciation: PronunciationOutput,
+  saved?: WordPronunciation,
+): PronunciationRequest => ({
   accent: pronunciation.accent,
   ipa: pronunciation.ipa,
-  audioUrl: nullable(pronunciation.audioUrl.trim()),
-  audioSource: nullable(pronunciation.audioSource),
+  audioUrl: saved?.audioUrl ?? null,
+  audioSource: saved?.audioSource ?? null,
 })
 
 /** Whole word in one request (`POST /api/words`, saved in a single transaction). */
@@ -217,7 +213,7 @@ export function toCreateWordRequest(values: WordEditorOutput): CreateWordRequest
     })),
     forms: values.forms.map((form) => ({
       ...toFormRequest(form),
-      pronunciations: form.pronunciations.map(toPronunciationRequest),
+      pronunciations: form.pronunciations.map((item) => toPronunciationRequest(item)),
     })),
     topicIds: values.topicIds,
   }

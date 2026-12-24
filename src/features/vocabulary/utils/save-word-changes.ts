@@ -192,17 +192,12 @@ export async function saveWordChanges(
       const serverItem = pronunciation.serverId
         ? serverPronunciations.get(pronunciation.serverId)
         : undefined
-      const body = toPronunciationRequest(pronunciation)
+      const body = toPronunciationRequest(pronunciation, serverItem)
       if (!serverItem) {
         const parentId = formId
         const result = await run(pronunciationPath, () => api.createPronunciation(parentId, body))
         onCreated(`${pronunciationPath}.serverId`, result.id)
-      } else if (
-        serverItem.accent !== body.accent ||
-        !same(serverItem.ipa, body.ipa) ||
-        !same(serverItem.audioUrl, body.audioUrl) ||
-        !same(serverItem.audioSource, body.audioSource)
-      ) {
+      } else if (serverItem.accent !== body.accent || !same(serverItem.ipa, body.ipa)) {
         await run(pronunciationPath, () => api.updatePronunciation(serverItem.id, body))
       }
     }

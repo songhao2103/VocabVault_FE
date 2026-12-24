@@ -5,10 +5,19 @@ import { useWordEditorForm } from '../hooks/use-word-editor-form'
 import { AiAskButton, AskAiField } from './ai-ask-button'
 import { AiFillButton } from './ai-fill-button'
 import { useSpellingCheck } from '../hooks/use-spelling-check'
+import type { WordDetail } from '../types'
+import { getWordPronunciations } from '../utils/word-audio'
 import { AiSpellingHint } from './ai-spelling-hint'
+import { PronunciationButton } from './pronunciation-button'
 import { SectionCard } from './section-card'
 
-export function WordInfoSection({ mode }: { mode: 'create' | 'edit' }) {
+export interface WordInfoSectionProps {
+  mode: 'create' | 'edit'
+  /** Saved word (edit): can be listened to. */
+  word?: WordDetail
+}
+
+export function WordInfoSection({ mode, word }: WordInfoSectionProps) {
   const { control } = useWordEditorForm()
   const spelling = useSpellingCheck(mode)
   return (
@@ -18,6 +27,22 @@ export function WordInfoSection({ mode }: { mode: 'create' | 'edit' }) {
       id="word-info"
       actions={<AiFillButton mode={mode} />}
     >
+      {word && (
+        <div className="flex flex-wrap gap-2">
+          {getWordPronunciations(word).map((item, index) => (
+            <PronunciationButton
+              key={index}
+              source={item}
+              variant="outline"
+              size="sm"
+              aria-label={`Nghe "${item.text}" giọng ${item.accent}`}
+            >
+              <span className="text-xs font-semibold text-muted-foreground">{item.accent}</span>
+              {item.ipa && <span className="font-mono">{item.ipa}</span>}
+            </PronunciationButton>
+          ))}
+        </div>
+      )}
       <div className="grid gap-2">
         {/* Spelling is checked when the word input loses focus. */}
         <AskAiField ask={<AiAskButton field="Text" path="text" label="Từ / cụm từ" />}>

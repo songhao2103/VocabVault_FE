@@ -8,9 +8,13 @@ import {
 import { formatDateTime } from '@/utils/date'
 import { PART_OF_SPEECH_CONFIG, wordPath } from '../constants'
 import type { WordSummary } from '../types'
+import type { PronunciationSource } from '../utils/play-pronunciation'
 import { PartOfSpeechBadge } from './part-of-speech-badge'
+import { PronunciationButton } from './pronunciation-button'
 
 export interface WordColumnActions {
+  /** Loads what the listen button plays (the list has no pronunciation). */
+  loadPronunciation: (word: WordSummary) => Promise<PronunciationSource | undefined>
   onEdit: (word: WordSummary) => void
   onDelete: (word: WordSummary) => void
 }
@@ -25,16 +29,23 @@ export function getWordColumns(actions: WordColumnActions): DataTableColumnDef<W
       size: 220,
       header: ({ column }) => <DataTableColumnHeader column={column} />,
       cell: ({ row }) => (
-        <div className="grid min-w-0 gap-0.5">
-          <Link
-            to={wordPath(row.original.id)}
-            className="truncate font-semibold text-primary hover:underline"
-          >
-            {row.original.text}
-          </Link>
-          {row.original.note && (
-            <span className="truncate text-xs text-muted-foreground">{row.original.note}</span>
-          )}
+        <div className="flex min-w-0 items-center gap-1">
+          <PronunciationButton
+            source={() => actions.loadPronunciation(row.original)}
+            title="Nghe phát âm"
+            aria-label={`Nghe phát âm "${row.original.text}"`}
+          />
+          <div className="grid min-w-0 gap-0.5">
+            <Link
+              to={wordPath(row.original.id)}
+              className="truncate font-semibold text-primary hover:underline"
+            >
+              {row.original.text}
+            </Link>
+            {row.original.note && (
+              <span className="truncate text-xs text-muted-foreground">{row.original.note}</span>
+            )}
+          </div>
         </div>
       ),
     },

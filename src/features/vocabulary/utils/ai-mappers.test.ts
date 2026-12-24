@@ -71,9 +71,7 @@ describe('mergeTranslation', () => {
           formType: 'Base',
           formText: 'run',
           note: '',
-          pronunciations: [
-            { serverId: 'p1', accent: 'US', ipa: '/x/', audioUrl: '', audioSource: '' },
-          ],
+          pronunciations: [{ serverId: 'p1', accent: 'US', ipa: '/x/' }],
         },
       ],
       topicIds: [],
@@ -86,8 +84,8 @@ describe('mergeTranslation', () => {
     expect(result.values.senses.map((s) => s.vietnameseMeaning)).toEqual(['Điều hành', 'chạy trốn'])
     expect(result.values.senses[0]?.serverId).toBe('s1')
     expect(result.values.forms[0]?.pronunciations).toEqual([
-      { serverId: 'p1', accent: 'US', ipa: '/x/', audioUrl: '', audioSource: '' },
-      { accent: 'UK', ipa: '/rʌn/', audioUrl: '', audioSource: '' },
+      { serverId: 'p1', accent: 'US', ipa: '/x/' },
+      { accent: 'UK', ipa: '/rʌn/' },
     ])
   })
 

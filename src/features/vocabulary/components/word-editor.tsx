@@ -175,9 +175,9 @@ export function WordEditor({ mode, word, initialValues }: WordEditorProps) {
               “{duplicateText}” đã tồn tại (không phân biệt hoa/thường và khoảng trắng).
             </AppAlert>
           )}
-          <WordInfoSection mode={mode} />
+          <WordInfoSection mode={mode} word={word} />
           <SensesSection />
-          <FormsSection mode={mode} />
+          <FormsSection mode={mode} word={word} />
         </div>
 
         <aside className="grid min-w-0 content-start gap-6">
