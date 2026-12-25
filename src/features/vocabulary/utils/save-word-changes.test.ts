@@ -60,7 +60,7 @@ const baseline: WordDetail = {
       ],
     },
   ],
-  topics: [{ id: 't1', name: 'Education', slug: 'education', description: null }],
+  topics: [{ id: 't1', name: 'Education', slug: 'education', description: null, isSystem: true }],
   relations: [],
 }
 

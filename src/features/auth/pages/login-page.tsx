@@ -1,7 +1,9 @@
 import { LogIn } from 'lucide-react'
 import { AppCard } from '@/components/common'
 import { AppForm, FormInput, FormSubmitButton, useAppForm } from '@/components/form'
+import { ROUTE_PATHS } from '@/constants/routes'
 import { env } from '@/lib/env'
+import { AuthSwitchLink } from '../components/auth-switch-link'
 import { DemoAccounts } from '../components/demo-accounts'
 import { useLogin } from '../hooks/use-auth-mutations'
 import { loginSchema } from '../schemas/login.schema'
@@ -52,6 +54,7 @@ export function LoginPage() {
             Đăng nhập
           </FormSubmitButton>
         </AppForm>
+        <AuthSwitchLink question="Chưa có tài khoản?" label="Đăng ký" to={ROUTE_PATHS.register} />
       </div>
     </AppCard>
   )

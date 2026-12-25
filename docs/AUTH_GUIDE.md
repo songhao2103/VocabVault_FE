@@ -135,6 +135,7 @@ hasPermission(useUserStore.getState().permissions, 'orders.view')
 ```ts
 const { user, roleNames, isAuthenticated } = useAuth()
 const login = useLogin() // từ '@/features/auth'
+const register = useRegister() // đăng ký xong là đăng nhập luôn
 const logout = useLogout()
 ```
 

@@ -1,6 +1,6 @@
 import { http } from 'msw'
-import type { LoginRequest, RefreshTokenRequest } from '@/features/auth'
-import { accounts, toUserInfo } from '../db'
+import type { LoginRequest, RefreshTokenRequest, RegisterRequest } from '@/features/auth'
+import { accounts, toUserInfo, type MockAccount } from '../db'
 import {
   apiUrl,
   delay,
@@ -14,8 +14,42 @@ import {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-/** Mirrors `POST /api/Auth/login|refresh|logout` (see docs/api/FE_AUTH_API_RESPONSE.md). */
+/** Mirrors `POST /api/Auth/register|login|refresh|logout` (see docs/api/FE_AUTH_API_RESPONSE.md). */
 export const authHandlers = [
+  /** The new account lives in memory only: it is gone after a page reload. */
+  http.post<never, Partial<RegisterRequest>>(apiUrl('/Auth/register'), async ({ request }) => {
+    await delay(500)
+    const body = await request.json()
+    const { password = '', confirmPassword = '' } = body
+    const email = (body.email ?? '').trim().toLowerCase()
+    const userName = (body.userName ?? '').trim()
+
+    const details: Record<string, string[]> = {}
+    if (!email) details.Email = ['Email không được để trống.']
+    else if (!EMAIL_PATTERN.test(email) || email.length > 255) {
+      details.Email = ['Email không đúng định dạng.']
+    }
+    if (!userName) details.UserName = ['Tên không được để trống.']
+    else if (userName.length > 150) details.UserName = ['Tên tối đa 150 ký tự.']
+    if (password.length < 8) details.Password = ['Mật khẩu phải có ít nhất 8 ký tự.']
+    if (confirmPassword !== password) details.ConfirmPassword = ['Mật khẩu nhập lại không khớp.']
+    if (Object.keys(details).length > 0) return validationFailed(details)
+
+    if (accounts.some((a) => a.email === email)) {
+      return fail(409, 'Auth.EmailAlreadyExists', 'Email đã được đăng ký.')
+    }
+    const account: MockAccount = {
+      userId: `u-${crypto.randomUUID()}`,
+      userName,
+      email,
+      password,
+      roleId: 'r-viewer',
+      permissions: [],
+    }
+    accounts.push(account)
+    return ok({ ...issueTokens(account.userId), userInfo: toUserInfo(account) })
+  }),
+
   http.post<never, Partial<LoginRequest>>(apiUrl('/Auth/login'), async ({ request }) => {
     await delay(500)
     const { email = '', password = '' } = await request.json()

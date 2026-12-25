@@ -7,6 +7,15 @@ export interface LoginRequest {
   password: string
 }
 
+/** Body of `POST /api/Auth/register`. */
+export interface RegisterRequest {
+  email: string
+  /** Display name, not necessarily unique. */
+  userName: string
+  password: string
+  confirmPassword: string
+}
+
 /**
  * C# value objects (Email, PhoneNumber) serialize as `{ value: "..." }`.
  * Accept a plain string too, in case the backend adds a converter later.
@@ -29,7 +38,7 @@ export interface TokenPairDto {
   refreshToken?: string | null
 }
 
-/** `data` of `POST /api/Auth/login`. */
+/** `data` of `POST /api/Auth/login` and `POST /api/Auth/register`. */
 export interface LoginResponse extends TokenPairDto {
   userInfo: UserInfoDto
 }

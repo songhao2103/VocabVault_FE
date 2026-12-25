@@ -8,6 +8,7 @@ import type {
   PronunciationRequest,
   SenseRequest,
   Topic,
+  TopicRequest,
   UpdateWordRequest,
   WordDetail,
   WordExample,
@@ -21,6 +22,7 @@ import type {
 
 export const VOCABULARY_ENDPOINTS = {
   topics: '/topics',
+  topic: '/topics/:topicId',
   words: '/words',
   word: '/words/:wordId',
   wordSenses: '/words/:wordId/senses',
@@ -48,6 +50,10 @@ const wordResource = createResourceService<
 
 export const topicsApi = {
   list: (signal?: AbortSignal) => apiClient.get<Topic[]>(E.topics, { signal }),
+  create: (body: TopicRequest) => apiClient.post<Topic, TopicRequest>(E.topics, body),
+  update: (topicId: string, body: TopicRequest) =>
+    apiClient.put<Topic, TopicRequest>(buildUrl(E.topic, { topicId }), body),
+  remove: (topicId: string) => apiClient.delete<boolean>(buildUrl(E.topic, { topicId })),
 }
 
 export const wordsApi = {

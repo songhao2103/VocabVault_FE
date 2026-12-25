@@ -81,6 +81,8 @@ export const LIMITS = {
   search: 200,
   maxSenses: 50,
   maxForms: 50,
+  topicName: 100,
+  topicDescription: 500,
 } as const
 
 /** Backend `error.code` values the UI branches on. */
@@ -88,6 +90,7 @@ export const WORD_ERROR_CODES = {
   wordDuplicate: 'Word.Duplicate',
   baseExists: 'WordForm.BaseExists',
   relationDuplicate: 'WordRelation.Duplicate',
+  topicDuplicate: 'Topic.Duplicate',
 } as const
 
 /** Labels + colors of `check-sentence` issues. `Style` is a suggestion, not an error. */

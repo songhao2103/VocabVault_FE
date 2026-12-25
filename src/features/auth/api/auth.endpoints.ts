@@ -3,6 +3,8 @@
  * (`/api`). The backend routes are `/api/{controller}`, so the casing follows the controller.
  */
 export const AUTH_ENDPOINTS = {
+  /** Creates the account and signs it in: same response as login. */
+  register: '/Auth/register',
   login: '/Auth/login',
   /** Exchanges the refresh token for a new token pair (rotation: the old one is revoked). */
   refresh: '/Auth/refresh',

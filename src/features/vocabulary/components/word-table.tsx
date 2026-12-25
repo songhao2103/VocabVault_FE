@@ -9,9 +9,10 @@ import {
   useServerTableState,
 } from '@/components/data-table'
 import { PART_OF_SPEECH_OPTIONS, wordPath } from '../constants'
-import { useDeleteWord, useLoadWord, useTopics, useWords } from '../hooks/use-vocabulary'
+import { useDeleteWord, useLoadWord, useWords } from '../hooks/use-vocabulary'
 import { PARTS_OF_SPEECH, type PartOfSpeech, type WordSummary } from '../types'
 import { getMainPronunciation } from '../utils/word-audio'
+import { TopicBar } from './topic-bar'
 import { getWordColumns } from './word-columns'
 
 const DEFAULT_SORTING = [{ id: 'createdAt', desc: true }]
@@ -50,7 +51,6 @@ export function WordTable() {
   const confirm = useConfirm()
   const { mutateAsync: removeWord } = useDeleteWord()
   const loadWord = useLoadWord()
-  const { data: topics } = useTopics()
   const { topicId, partOfSpeech, setFilters } = useWordFilters()
 
   const tableState = useServerTableState({ defaultPageSize: 20, defaultSorting: DEFAULT_SORTING })
@@ -91,56 +91,47 @@ export function WordTable() {
     onGlobalFilterChange: tableState.onGlobalFilterChange,
   })
 
-  const topicOptions = [
-    { value: ALL, label: 'Tất cả chủ đề' },
-    ...(topics ?? []).map((topic) => ({ value: topic.id, label: topic.name })),
-  ]
   const posOptions = [{ value: ALL, label: 'Tất cả từ loại' }, ...PART_OF_SPEECH_OPTIONS]
   const hasFilter = Boolean(topicId || partOfSpeech)
 
   return (
-    <DataTable
-      table={table}
-      loading={isPending}
-      fetching={isFetching}
-      error={error}
-      onRetry={() => refetch()}
-      toolbar={
-        <DataTableToolbar
-          table={table}
-          searchPlaceholder="Tìm từ..."
-          exportOptions={{ fileName: 'so-tu-vung' }}
-        >
-          <AppSelect
-            aria-label="Lọc theo chủ đề"
-            size="sm"
-            className="w-44"
-            options={topicOptions}
-            value={topicId ?? ALL}
-            onValueChange={(value) => setFilters({ topicId: value === ALL ? null : value })}
-          />
-          <AppSelect
-            aria-label="Lọc theo từ loại"
-            size="sm"
-            className="w-44"
-            options={posOptions}
-            value={partOfSpeech ?? ALL}
-            onValueChange={(value) =>
-              setFilters({ partOfSpeech: value === ALL ? null : (value as PartOfSpeech) })
-            }
-          />
-          {hasFilter && (
-            <AppButton
-              variant="ghost"
+    <div className="grid min-w-0 gap-4">
+      <TopicBar selectedId={topicId} onSelect={(id) => setFilters({ topicId: id })} />
+      <DataTable
+        table={table}
+        loading={isPending}
+        fetching={isFetching}
+        error={error}
+        onRetry={() => refetch()}
+        toolbar={
+          <DataTableToolbar
+            table={table}
+            searchPlaceholder="Tìm từ..."
+            exportOptions={{ fileName: 'so-tu-vung' }}
+          >
+            <AppSelect
+              aria-label="Lọc theo từ loại"
               size="sm"
-              rightIcon={<X />}
-              onClick={() => setFilters({ topicId: null, partOfSpeech: null })}
-            >
-              Bỏ lọc
-            </AppButton>
-          )}
-        </DataTableToolbar>
-      }
-    />
+              className="w-44"
+              options={posOptions}
+              value={partOfSpeech ?? ALL}
+              onValueChange={(value) =>
+                setFilters({ partOfSpeech: value === ALL ? null : (value as PartOfSpeech) })
+              }
+            />
+            {hasFilter && (
+              <AppButton
+                variant="ghost"
+                size="sm"
+                rightIcon={<X />}
+                onClick={() => setFilters({ topicId: null, partOfSpeech: null })}
+              >
+                Bỏ lọc
+              </AppButton>
+            )}
+          </DataTableToolbar>
+        }
+      />
+    </div>
   )
 }

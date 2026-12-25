@@ -12,7 +12,13 @@ import { topicsApi, wordPartsApi, wordsApi } from '../api/vocabulary.api'
 import { topicKeys, wordKeys } from '../api/vocabulary.keys'
 import { WORD_ERROR_CODES } from '../constants'
 import { toCreateWordRequest, type WordEditorOutput } from '../schemas/word-editor.schema'
-import type { CreateRelationRequest, WordDetail, WordListFilters } from '../types'
+import type {
+  CreateRelationRequest,
+  Topic,
+  TopicRequest,
+  WordDetail,
+  WordListFilters,
+} from '../types'
 import { saveWordChanges, type OnCreated, type WordEditorApi } from '../utils/save-word-changes'
 import { hasMissingAudio } from '../utils/word-audio'
 import { atPath } from '../utils/word-errors'
@@ -24,8 +30,8 @@ export const vocabularyQueries = {
     queryOptions({
       queryKey: topicKeys.all,
       queryFn: ({ signal }) => topicsApi.list(signal),
-      // System catalogue: practically static.
-      staleTime: Infinity,
+      // Only changes through the mutations below, or on another device.
+      staleTime: 5 * 60_000,
     }),
   words: (params: ListParams<WordListFilters>) =>
     queryOptions({
@@ -156,5 +162,64 @@ export function useDeleteRelation(wordId: string) {
   return useMutation({
     mutationFn: (relationId: string) => wordPartsApi.deleteRelation(wordId, relationId),
     meta: { successMessage: 'Đã xoá quan hệ', invalidates: [wordKeys.details()] },
+  })
+}
+
+// ---------------------------------------------------------------- topics
+
+const DUPLICATE_TOPIC = { [WORD_ERROR_CODES.topicDuplicate]: 'name' }
+
+/** Applies a change to every cached copy of the topics: the catalogue and the words. */
+function patchTopics(queryClient: QueryClient, patch: (topics: Topic[]) => Topic[]) {
+  queryClient.setQueryData<Topic[]>(topicKeys.all, (topics) => topics && patch(topics))
+  queryClient.setQueriesData<WordDetail>(
+    { queryKey: wordKeys.details() },
+    (word) => word && { ...word, topics: patch(word.topics) },
+  )
+}
+
+/** Refreshes the catalogue even after an error: a 404/409 means the cache is outdated. */
+const useRefreshTopics = () => {
+  const queryClient = useQueryClient()
+  return () => void queryClient.invalidateQueries({ queryKey: topicKeys.all })
+}
+
+export function useCreateTopic() {
+  const queryClient = useQueryClient()
+  const refreshTopics = useRefreshTopics()
+  return useMutation({
+    mutationFn: (body: TopicRequest) => atPath('', () => topicsApi.create(body), DUPLICATE_TOPIC),
+    onSuccess: (topic) =>
+      queryClient.setQueryData<Topic[]>(topicKeys.all, (topics) => topics && [...topics, topic]),
+    onSettled: refreshTopics,
+    meta: { successMessage: 'Đã tạo chủ đề' },
+  })
+}
+
+export function useUpdateTopic() {
+  const queryClient = useQueryClient()
+  const refreshTopics = useRefreshTopics()
+  return useMutation({
+    mutationFn: ({ topicId, body }: { topicId: string; body: TopicRequest }) =>
+      atPath('', () => topicsApi.update(topicId, body), DUPLICATE_TOPIC),
+    onSuccess: (updated) =>
+      patchTopics(queryClient, (topics) =>
+        topics.map((topic) => (topic.id === updated.id ? updated : topic)),
+      ),
+    onSettled: refreshTopics,
+    meta: { successMessage: 'Đã lưu chủ đề' },
+  })
+}
+
+/** The words of the topic are kept: they only lose the link. */
+export function useDeleteTopic() {
+  const queryClient = useQueryClient()
+  const refreshTopics = useRefreshTopics()
+  return useMutation({
+    mutationFn: (topicId: string) => topicsApi.remove(topicId),
+    onSuccess: (_, topicId) =>
+      patchTopics(queryClient, (topics) => topics.filter((topic) => topic.id !== topicId)),
+    onSettled: refreshTopics,
+    meta: { successMessage: 'Đã xoá chủ đề' },
   })
 }

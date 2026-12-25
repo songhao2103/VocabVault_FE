@@ -46,6 +46,14 @@ export interface Topic {
   name: string
   slug: string
   description: string | null
+  /** Shared by every user and read-only; `false` = created by the current user. */
+  isSystem: boolean
+}
+
+/** Body of `POST /api/topics` and `PUT /api/topics/{id}` (both fields always sent). */
+export interface TopicRequest {
+  name: string
+  description: string | null
 }
 
 /** Item of `GET /api/words`. */

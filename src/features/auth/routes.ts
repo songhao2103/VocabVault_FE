@@ -7,6 +7,11 @@ export const authGuestRoutes = defineRoutes([
     handle: { title: 'Đăng nhập' },
     lazy: lazyPage(() => import('./pages/login-page'), 'LoginPage'),
   },
+  {
+    path: '/register',
+    handle: { title: 'Đăng ký' },
+    lazy: lazyPage(() => import('./pages/register-page'), 'RegisterPage'),
+  },
 ])
 
 /** Authenticated routes owned by this feature. */

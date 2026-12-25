@@ -7,6 +7,7 @@ import { useUserStore } from '@/stores/user.store'
 import { createTestQueryClient, renderWithProviders, screen, waitFor } from '@/test/test-utils'
 import { readValueObject, toAuthTokens, toAuthUser } from './mappers'
 import { LoginPage } from './pages/login-page'
+import { RegisterPage } from './pages/register-page'
 import { endSession, initializeSession, setupAuthBridge, signOut } from './session'
 
 // Same wiring as app.tsx: the HTTP layer gets tokens from the auth feature.
@@ -127,6 +128,57 @@ describe('LoginPage (integration with mock API)', () => {
     await submitLogin('admin@example.com', 'Admin@123')
     await screen.findByText('Email hoặc mật khẩu không đúng.')
     expect(authorization).toBeNull()
+  })
+})
+
+async function submitRegister(email: string, password: string, confirmPassword = password) {
+  const view = renderWithProviders(<RegisterPage />)
+  await view.user.type(screen.getByLabelText(/tên hiển thị/i), '  Nguyễn Văn A ')
+  await view.user.type(screen.getByLabelText(/email/i), email)
+  await view.user.type(screen.getByLabelText(/^mật khẩu/i), password)
+  await view.user.type(screen.getByLabelText(/nhập lại mật khẩu/i), confirmPassword)
+  await view.user.click(screen.getByRole('button', { name: 'Đăng ký' }))
+  return view
+}
+
+describe('RegisterPage (integration with mock API)', () => {
+  it('creates the account and signs the user in', async () => {
+    await submitRegister('new-user@example.com', 'password')
+    await waitFor(() => expect(useAuthStore.getState().status).toBe('authenticated'))
+    const { tokens, user } = useAuthStore.getState()
+    expect(tokens?.refreshToken).toMatch(/^mock-refresh\./)
+    expect(user).toMatchObject({ email: 'new-user@example.com', userName: 'Nguyễn Văn A' })
+  })
+
+  it('shows a duplicate email on the email field', async () => {
+    await submitRegister('admin@example.com', 'password')
+    expect(await screen.findByText('Email đã được đăng ký.')).toBeInTheDocument()
+    expect(screen.getByLabelText(/email/i)).toBeInvalid()
+    expect(useAuthStore.getState().tokens).toBeNull()
+  })
+
+  it('rejects a mismatched confirmation without calling the API', async () => {
+    let calls = 0
+    server.use(
+      http.post('*/api/Auth/register', () => {
+        calls += 1
+        return HttpResponse.error()
+      }),
+    )
+    await submitRegister('other@example.com', 'password', 'passwore')
+    expect(await screen.findByText('Mật khẩu nhập lại không khớp')).toBeInTheDocument()
+    expect(calls).toBe(0)
+  })
+
+  it('keeps ?redirect= when switching from login to register', async () => {
+    const { user, router } = renderWithProviders(<LoginPage />, {
+      route: '/login?redirect=%2Fprofile',
+    })
+    await user.click(screen.getByRole('link', { name: 'Đăng ký' }))
+    expect(router.state.location).toMatchObject({
+      pathname: '/register',
+      search: '?redirect=%2Fprofile',
+    })
   })
 })
 

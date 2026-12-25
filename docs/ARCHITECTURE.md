@@ -61,7 +61,7 @@ ui/ (shadcn primitives, có thể regenerate bằng CLI)
 
 ```
 RootLayout (title, scroll, navigation progress)
-├── GuestRoute → AuthLayout → /login
+├── GuestRoute → AuthLayout → /login, /register
 ├── ProtectedRoute → MainLayout → PermissionOutlet → routes của features
 ├── ErrorLayout → /403, /500
 └── * → NotFound

@@ -4,17 +4,21 @@ import type {
   LoginResponse,
   MyPermissionDto,
   RefreshTokenRequest,
+  RegisterRequest,
   TokenPairDto,
 } from '../types'
 import { AUTH_ENDPOINTS } from './auth.endpoints'
 
 /**
- * Login, refresh and logout are anonymous: never send a (possibly stale) bearer
+ * Register, login, refresh and logout are anonymous: never send a (possibly stale) bearer
  * token, and never try to refresh on their 401 (that would loop).
  */
 const ANONYMOUS = { skipAuth: true, skipAuthRefresh: true } as const
 
 export const authApi = {
+  register: (payload: RegisterRequest) =>
+    apiClient.post<LoginResponse, RegisterRequest>(AUTH_ENDPOINTS.register, payload, ANONYMOUS),
+
   login: (payload: LoginRequest) =>
     apiClient.post<LoginResponse, LoginRequest>(AUTH_ENDPOINTS.login, payload, ANONYMOUS),
 
