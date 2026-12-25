@@ -64,7 +64,12 @@ export default defineConfig(({ mode }) => {
       setupFiles: ['./src/test/setup.ts'],
       css: false,
       include: ['src/**/*.{test,spec}.{ts,tsx}'],
-      env: { VITE_APP_ENV: 'development', VITE_API_BASE_URL: '/api', VITE_ENABLE_MOCK_API: 'true' },
+      env: {
+        VITE_APP_ENV: 'development',
+        VITE_API_BASE_URL: '/api',
+        VITE_ENABLE_MOCK_API: 'true',
+        VITE_GOOGLE_CLIENT_ID: 'test-client-id',
+      },
     },
   }
 })

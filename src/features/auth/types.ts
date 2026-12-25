@@ -16,6 +16,12 @@ export interface RegisterRequest {
   confirmPassword: string
 }
 
+/** Body of `POST /api/Auth/google`. */
+export interface GoogleLoginRequest {
+  /** Google ID token (JWT). Send it right away, never store it. */
+  idToken: string
+}
+
 /**
  * C# value objects (Email, PhoneNumber) serialize as `{ value: "..." }`.
  * Accept a plain string too, in case the backend adds a converter later.
@@ -26,7 +32,8 @@ export interface UserInfoDto {
   id: string
   email: ValueObject
   phoneNumber: ValueObject | null
-  userName: string
+  /** May be null for an account created with Google. */
+  userName: string | null
   avatar: string | null
   isLocked: boolean
 }
@@ -38,7 +45,7 @@ export interface TokenPairDto {
   refreshToken?: string | null
 }
 
-/** `data` of `POST /api/Auth/login` and `POST /api/Auth/register`. */
+/** `data` of `POST /api/Auth/login`, `/register` and `/google`. */
 export interface LoginResponse extends TokenPairDto {
   userInfo: UserInfoDto
 }

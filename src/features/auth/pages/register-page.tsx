@@ -3,6 +3,7 @@ import { AppCard } from '@/components/common'
 import { AppForm, FormInput, FormSubmitButton, useAppForm } from '@/components/form'
 import { ROUTE_PATHS } from '@/constants/routes'
 import { AuthSwitchLink } from '../components/auth-switch-link'
+import { GoogleSignIn } from '../components/google-sign-in'
 import { useRegister } from '../hooks/use-auth-mutations'
 import { registerSchema } from '../schemas/register.schema'
 
@@ -58,6 +59,7 @@ export function RegisterPage() {
             Đăng ký
           </FormSubmitButton>
         </AppForm>
+        <GoogleSignIn text="signup_with" />
         <AuthSwitchLink question="Đã có tài khoản?" label="Đăng nhập" to={ROUTE_PATHS.login} />
       </div>
     </AppCard>

@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { AppError, isAppError, isAppErrorKind } from '@/services'
 import { authApi } from '../api/auth.api'
 import { toAuthTokens, toAuthUser } from '../mappers'
-import { signOut, startSession } from '../session'
+import { signOut, startSession, USER_LOCKED_CODE } from '../session'
 import type { LoginRequest, RegisterRequest } from '../types'
 
 const INVALID_CREDENTIALS_MESSAGE = 'Email hoặc mật khẩu không đúng.'
@@ -10,6 +10,14 @@ const INVALID_CREDENTIALS_MESSAGE = 'Email hoặc mật khẩu không đúng.'
 const REGISTER_EMAIL_ERRORS: Record<string, string> = {
   'Auth.EmailAlreadyExists': 'Email đã được đăng ký.',
   'Auth.InvalidEmail': 'Email không hợp lệ.',
+}
+
+const GOOGLE_LOGIN_FAILED_MESSAGE = 'Đăng nhập bằng Google không thành công. Vui lòng thử lại.'
+const GOOGLE_LOGIN_ERRORS: Record<string, string> = {
+  'Validation.Failed': GOOGLE_LOGIN_FAILED_MESSAGE,
+  'Auth.InvalidGoogleToken': GOOGLE_LOGIN_FAILED_MESSAGE,
+  'Auth.GoogleEmailAlreadyExists': 'Email này đã có tài khoản. Vui lòng đăng nhập bằng mật khẩu.',
+  [USER_LOCKED_CODE]: 'Tài khoản của bạn đã bị khoá. Vui lòng liên hệ quản trị viên.',
 }
 
 export function useLogin() {
@@ -33,6 +41,33 @@ export function useLogin() {
       }
     },
     // The login form shows errors inline.
+    meta: { silent: true },
+  })
+}
+
+/** Exchanges a Google ID token for a session. Also creates the account the first time. */
+export function useGoogleLogin() {
+  return useMutation({
+    mutationFn: async (idToken: string) => {
+      try {
+        const response = await authApi.google(idToken)
+        startSession(toAuthTokens(response), toAuthUser(response.userInfo))
+      } catch (error) {
+        const message =
+          isAppError(error) && error.code ? GOOGLE_LOGIN_ERRORS[error.code] : undefined
+        if (isAppError(error) && message) {
+          throw new AppError({
+            kind: error.kind,
+            status: error.status,
+            code: error.code,
+            message,
+            cause: error,
+          })
+        }
+        throw error
+      }
+    },
+    // GoogleSignIn shows errors inline.
     meta: { silent: true },
   })
 }

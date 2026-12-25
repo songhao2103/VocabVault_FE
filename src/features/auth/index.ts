@@ -1,5 +1,5 @@
 // Public API of the auth feature. Other modules import only from here.
-export { useLogin, useLogout, useRegister } from './hooks/use-auth-mutations'
+export { useGoogleLogin, useLogin, useLogout, useRegister } from './hooks/use-auth-mutations'
 export { readValueObject, toAuthTokens, toAuthUser } from './mappers'
 export { authGuestRoutes, authProtectedRoutes } from './routes'
 export {
@@ -13,6 +13,7 @@ export {
   USER_LOCKED_CODE,
 } from './session'
 export type {
+  GoogleLoginRequest,
   LoginRequest,
   LoginResponse,
   RefreshTokenRequest,

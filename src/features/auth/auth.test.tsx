@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { server } from '@/mocks/node'
 import { apiClient } from '@/services'
 import { useAuthStore } from '@/stores/auth.store'
@@ -9,6 +9,25 @@ import { readValueObject, toAuthTokens, toAuthUser } from './mappers'
 import { LoginPage } from './pages/login-page'
 import { RegisterPage } from './pages/register-page'
 import { endSession, initializeSession, setupAuthBridge, signOut } from './session'
+
+/** ID token handed over by the fake Google button below. */
+const google = vi.hoisted(() => ({ credential: undefined as string | undefined }))
+vi.mock('@react-oauth/google', () => ({
+  GoogleOAuthProvider: ({ children }: { children: React.ReactNode }) => children,
+  GoogleLogin: (props: {
+    onSuccess: (response: { credential?: string }) => void
+    onError: () => void
+  }) => (
+    <button
+      type="button"
+      onClick={() =>
+        google.credential ? props.onSuccess({ credential: google.credential }) : props.onError()
+      }
+    >
+      Google
+    </button>
+  ),
+}))
 
 // Same wiring as app.tsx: the HTTP layer gets tokens from the auth feature.
 let teardown: () => void
@@ -179,6 +198,94 @@ describe('RegisterPage (integration with mock API)', () => {
       pathname: '/register',
       search: '?redirect=%2Fprofile',
     })
+  })
+})
+
+describe('GoogleSignIn (integration with mock API)', () => {
+  function idToken(claims: object) {
+    const bytes = new TextEncoder().encode(JSON.stringify(claims))
+    return `header.${btoa(String.fromCharCode(...bytes))}.signature`
+  }
+
+  async function clickGoogle(credential?: string) {
+    google.credential = credential
+    const view = renderWithProviders(<LoginPage />)
+    await view.user.click(screen.getByRole('button', { name: 'Google' }))
+  }
+
+  function failWith(status: number, code: string) {
+    server.use(
+      http.post('*/api/Auth/google', () =>
+        HttpResponse.json(
+          {
+            success: false,
+            data: null,
+            error: { code, message: 'x', details: null },
+            statusCode: status,
+          },
+          { status },
+        ),
+      ),
+    )
+  }
+
+  it('creates the account and starts the session', async () => {
+    await clickGoogle(idToken({ email: 'gg@gmail.com', name: 'Nguyễn Văn A', picture: 'p.png' }))
+    await waitFor(() => expect(useAuthStore.getState().status).toBe('authenticated'))
+    expect(useAuthStore.getState().tokens?.refreshToken).toMatch(/^mock-refresh\./)
+    expect(useAuthStore.getState().user).toMatchObject({
+      email: 'gg@gmail.com',
+      userName: 'Nguyễn Văn A',
+      avatarUrl: 'p.png',
+    })
+  })
+
+  it('sends only the ID token, without a bearer token', async () => {
+    useAuthStore.setState({ tokens: { accessToken: 'stale' } })
+    let body: unknown
+    let authorization: string | null = 'unset'
+    server.use(
+      http.post('*/api/Auth/google', async ({ request }) => {
+        body = await request.json()
+        authorization = request.headers.get('Authorization')
+        return HttpResponse.json({}, { status: 500 })
+      }),
+    )
+    await clickGoogle('the-id-token')
+    await screen.findByText(/hệ thống đang gặp sự cố/i)
+    expect(body).toEqual({ idToken: 'the-id-token' })
+    expect(authorization).toBeNull()
+  })
+
+  it('points to the password login when the email already has an account', async () => {
+    await clickGoogle(idToken({ email: 'admin@example.com' }))
+    expect(await screen.findByText(/vui lòng đăng nhập bằng mật khẩu/i)).toBeInTheDocument()
+    expect(useAuthStore.getState().tokens).toBeNull()
+  })
+
+  it('shows a rejected token as a failed sign-in and never refreshes', async () => {
+    let refreshes = 0
+    server.use(
+      http.post('*/api/Auth/refresh', () => {
+        refreshes += 1
+        return HttpResponse.error()
+      }),
+    )
+    failWith(401, 'Auth.InvalidGoogleToken')
+    await clickGoogle('bad')
+    expect(await screen.findByText(/google không thành công/i)).toBeInTheDocument()
+    expect(refreshes).toBe(0)
+  })
+
+  it('tells the user when the account is locked', async () => {
+    failWith(403, 'Auth.UserLocked')
+    await clickGoogle('locked')
+    expect(await screen.findByText(/tài khoản của bạn đã bị khoá/i)).toBeInTheDocument()
+  })
+
+  it('shows an error when Google returns no credential', async () => {
+    await clickGoogle()
+    expect(await screen.findByText(/google không thành công/i)).toBeInTheDocument()
   })
 })
 

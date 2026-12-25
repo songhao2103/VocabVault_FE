@@ -5,6 +5,7 @@ import { ROUTE_PATHS } from '@/constants/routes'
 import { env } from '@/lib/env'
 import { AuthSwitchLink } from '../components/auth-switch-link'
 import { DemoAccounts } from '../components/demo-accounts'
+import { GoogleSignIn } from '../components/google-sign-in'
 import { useLogin } from '../hooks/use-auth-mutations'
 import { loginSchema } from '../schemas/login.schema'
 
@@ -54,6 +55,7 @@ export function LoginPage() {
             Đăng nhập
           </FormSubmitButton>
         </AppForm>
+        <GoogleSignIn text="signin_with" />
         <AuthSwitchLink question="Chưa có tài khoản?" label="Đăng ký" to={ROUTE_PATHS.register} />
       </div>
     </AppCard>

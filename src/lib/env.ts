@@ -10,6 +10,8 @@ const envSchema = z.object({
   VITE_APP_ENV: z.enum(['development', 'staging', 'production']).default('development'),
   VITE_API_BASE_URL: z.string().min(1).default('/api'),
   VITE_API_TIMEOUT: z.coerce.number().int().positive().default(30_000),
+  /** Public OAuth Client ID. Empty: Google sign-in is hidden. */
+  VITE_GOOGLE_CLIENT_ID: z.string().trim().default(''),
   VITE_ENABLE_MOCK_API: booleanString,
   VITE_ENABLE_QUERY_DEVTOOLS: booleanString,
 })
@@ -27,6 +29,7 @@ export const env = {
   appEnv: parsed.data.VITE_APP_ENV,
   apiBaseUrl: parsed.data.VITE_API_BASE_URL,
   apiTimeout: parsed.data.VITE_API_TIMEOUT,
+  googleClientId: parsed.data.VITE_GOOGLE_CLIENT_ID,
   enableMockApi: parsed.data.VITE_ENABLE_MOCK_API,
   enableQueryDevtools: parsed.data.VITE_ENABLE_QUERY_DEVTOOLS,
   isDevelopment: parsed.data.VITE_APP_ENV === 'development',

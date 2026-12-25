@@ -27,7 +27,7 @@ export function toAuthUser(info: UserInfoDto): AuthUser {
   const email = readValueObject(info.email) ?? ''
   return {
     id: info.id,
-    userName: info.userName,
+    userName: info.userName ?? email,
     displayName: info.userName || email,
     email,
     phoneNumber: readValueObject(info.phoneNumber),

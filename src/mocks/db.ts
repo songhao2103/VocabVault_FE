@@ -31,7 +31,9 @@ export interface MockAccount {
   userId: string
   userName: string
   email: string
-  password: string
+  /** Missing for accounts created with Google: they cannot use the password login. */
+  password?: string
+  avatar?: string | null
   isLocked?: boolean
   roleId: string
   /** Permissions granted directly to the account (on top of its role). */
@@ -255,7 +257,7 @@ export function toUserInfo(account: MockAccount): UserInfoDto {
     email: { value: account.email },
     phoneNumber: user?.phoneNumber ? { value: user.phoneNumber } : null,
     userName: account.userName,
-    avatar: null,
+    avatar: account.avatar ?? null,
     isLocked: account.isLocked ?? false,
   }
 }

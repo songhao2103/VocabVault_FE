@@ -1,5 +1,10 @@
 import { http } from 'msw'
-import type { LoginRequest, RefreshTokenRequest, RegisterRequest } from '@/features/auth'
+import type {
+  GoogleLoginRequest,
+  LoginRequest,
+  RefreshTokenRequest,
+  RegisterRequest,
+} from '@/features/auth'
 import { accounts, toUserInfo, type MockAccount } from '../db'
 import {
   apiUrl,
@@ -14,7 +19,25 @@ import {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-/** Mirrors `POST /api/Auth/register|login|refresh|logout` (see docs/api/FE_AUTH_API_RESPONSE.md). */
+interface GoogleClaims {
+  email: string
+  name?: string
+  picture?: string
+}
+
+/** Reads the ID token payload. The signature is not checked: the real server does that. */
+function readGoogleClaims(idToken: string): GoogleClaims | null {
+  try {
+    const payload = (idToken.split('.')[1] ?? '').replace(/-/g, '+').replace(/_/g, '/')
+    const bytes = Uint8Array.from(atob(payload), (char) => char.charCodeAt(0))
+    const claims = JSON.parse(new TextDecoder().decode(bytes)) as Partial<GoogleClaims>
+    return claims.email ? { ...claims, email: claims.email.toLowerCase() } : null
+  } catch {
+    return null
+  }
+}
+
+/** Mirrors `POST /api/Auth/register|login|google|refresh|logout` (see docs/api/FE_AUTH_API_RESPONSE.md). */
 export const authHandlers = [
   /** The new account lives in memory only: it is gone after a page reload. */
   http.post<never, Partial<RegisterRequest>>(apiUrl('/Auth/register'), async ({ request }) => {
@@ -64,6 +87,36 @@ export const authHandlers = [
     const account = accounts.find((a) => a.email === email.trim().toLowerCase())
     if (!account || account.password !== password) {
       return fail(401, 'Auth.InvalidCredentials', 'Email hoặc mật khẩu không đúng.')
+    }
+    return ok({ ...issueTokens(account.userId), userInfo: toUserInfo(account) })
+  }),
+
+  /** First sign-in creates the account; an email owned by a password account is refused. */
+  http.post<never, Partial<GoogleLoginRequest>>(apiUrl('/Auth/google'), async ({ request }) => {
+    await delay(500)
+    const { idToken } = await request.json()
+    if (!idToken) return validationFailed({ IdToken: ['Id token không được để trống.'] })
+    const claims = readGoogleClaims(idToken)
+    if (!claims) return fail(401, 'Auth.InvalidGoogleToken', 'Token Google không hợp lệ.')
+
+    let account = accounts.find((a) => a.email === claims.email)
+    if (account?.password) {
+      return fail(
+        409,
+        'Auth.GoogleEmailAlreadyExists',
+        'Email này đã có tài khoản. Vui lòng đăng nhập bằng mật khẩu.',
+      )
+    }
+    if (!account) {
+      account = {
+        userId: `u-${crypto.randomUUID()}`,
+        userName: claims.name ?? claims.email,
+        email: claims.email,
+        avatar: claims.picture ?? null,
+        roleId: 'r-viewer',
+        permissions: [],
+      }
+      accounts.push(account)
     }
     return ok({ ...issueTokens(account.userId), userInfo: toUserInfo(account) })
   }),
