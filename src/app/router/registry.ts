@@ -1,6 +1,7 @@
 import { accessControlRoutes } from '@/features/access-control'
 import { authGuestRoutes, authProtectedRoutes } from '@/features/auth'
 import { dashboardRoutes } from '@/features/dashboard'
+import { exerciseRoutes } from '@/features/exercises'
 import { showcaseRoutes } from '@/features/showcase'
 import { userRoutes } from '@/features/users'
 import { vocabularyRoutes } from '@/features/vocabulary'
@@ -15,6 +16,7 @@ export const guestRoutes: AppRoute[] = [...authGuestRoutes]
 export const protectedRoutes: AppRoute[] = [
   ...dashboardRoutes,
   ...vocabularyRoutes,
+  ...exerciseRoutes,
   ...userRoutes,
   ...accessControlRoutes,
   ...authProtectedRoutes,

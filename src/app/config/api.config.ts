@@ -3,7 +3,7 @@ import { configureApiContract, defaultApiContract } from '@/services'
 /**
  * Adapt the API layer to the real backend here.
  * The default contract (services/api/api-contract.ts) already handles the
- * VocabVault `ApiResponse<T>` envelope (see src/FE_AUTH_API_RESPONSE.md):
+ * VocabVault `ApiResponse<T>` envelope (see docs/api/FE_AUTH_API_RESPONSE.md):
  *   success → `{ success: true, data, error: null, statusCode }` (unwrapped to `data`)
  *   failure → `{ success: false, error: { code, message, details }, statusCode }`
  * plus ProblemDetails / empty bodies for 401/403 sent by the auth middleware.

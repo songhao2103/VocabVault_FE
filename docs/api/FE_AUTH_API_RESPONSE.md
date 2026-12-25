@@ -8,7 +8,7 @@ Tài liệu mô tả các endpoint xác thực (đăng nhập, làm mới token,
 | POST   | `/api/Auth/refresh` | Đổi refresh token lấy cặp token mới          | Không            |
 | POST   | `/api/Auth/logout`  | Thu hồi refresh token                        | Không            |
 
-Tài liệu liên quan: `docs/FE-PERMISSION-API.md`, `docs/FE-VOCABULARY-API.md`, `docs/FE-AI-ASSISTANT-API.md`.
+Tài liệu liên quan: `docs/FE-PERMISSION-API.md`, `docs/api/vocab.md`, `docs/api/AI.md`.
 
 ## 1. Quy ước chung
 

@@ -1,5 +1,5 @@
 /**
- * Personal Vocabulary API contract (see vocab.md).
+ * Personal Vocabulary API contract (see docs/api/vocab.md).
  * Every ID is a UUID string; dates are ISO 8601 UTC strings.
  */
 
@@ -193,7 +193,7 @@ export interface CreateRelationRequest {
 }
 
 // ------------------------------------------------------------- AI assistant
-// `POST /api/ai/*` (see AI.md): learning helpers, nothing is written to the DB.
+// `POST /api/ai/*` (see docs/api/AI.md): learning helpers, nothing is written to the DB.
 
 export type AiLanguage = 'en' | 'vi'
 

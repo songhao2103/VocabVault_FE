@@ -53,7 +53,7 @@ export interface ParsedErrorBody {
 }
 
 // ---------------------------------------------------------------------------
-// Backend envelope (ApiResponse<T>), see src/FE_AUTH_API_RESPONSE.md
+// Backend envelope (ApiResponse<T>), see docs/api/FE_AUTH_API_RESPONSE.md
 // ---------------------------------------------------------------------------
 
 /** `error` of a failed `ApiResponse`. */

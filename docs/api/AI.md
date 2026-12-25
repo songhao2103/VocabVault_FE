@@ -15,7 +15,7 @@ Tất cả yêu cầu đăng nhập và permission `AiAssistant.Use`. Cách lấ
 | POST   | `/api/ai/suggest-word-forms` | Gợi ý các dạng từ để tự điền                                           |
 | POST   | `/api/ai/ask`                | Hỏi AI tự do về một ô nhập liệu                                        |
 
-Tài liệu liên quan: `docs/FE-AUTH-API-RESPONSE.md` (đăng nhập, envelope), `docs/FE-VOCABULARY-API.md` (sổ từ vựng), `docs/FE-PERMISSION-API.md` (permission).
+Tài liệu liên quan: `docs/api/FE_AUTH_API_RESPONSE.md` (đăng nhập, envelope), `docs/api/vocab.md` (sổ từ vựng), `docs/FE-PERMISSION-API.md` (permission).
 
 ## 1. Quy ước chung
 
@@ -131,7 +131,7 @@ Luồng đề xuất:
 2. (Tùy chọn) Gọi `check-word`; nếu `isValid = false` thì hỏi người dùng có dùng `correctedText` không (xem 2.5).
 3. Gọi `translate-word` chiều `en` → `vi`.
 4. Map kết quả vào form theo bảng dưới, cho phép người dùng sửa/bỏ bớt nghĩa, ví dụ.
-5. Gọi `POST /api/words` (xem `FE-VOCABULARY-API.md` mục 5.4). Nếu trả `409 Word.Duplicate` thì báo từ đã có trong sổ.
+5. Gọi `POST /api/words` (xem `docs/api/vocab.md` mục 5.4). Nếu trả `409 Word.Duplicate` thì báo từ đã có trong sổ.
 
 | Kết quả `translate-word`            | Field của `POST /api/words`                  |
 | ----------------------------------- | -------------------------------------------- |
@@ -173,7 +173,7 @@ function toCreateWordRequest(t: WordTranslationDto) {
 Lưu ý:
 
 - Chỉ map khi `sourceLanguage = "en"` và `targetLanguage = "vi"`.
-- Hiếm khi AI trả `partOfSpeech`/`accent` ngoài danh mục (xem `FE-VOCABULARY-API.md` mục 3). FE nên lọc bỏ hoặc bắt người dùng chọn lại trước khi lưu, nếu không `POST /api/words` sẽ trả `400`.
+- Hiếm khi AI trả `partOfSpeech`/`accent` ngoài danh mục (xem `docs/api/vocab.md` mục 3). FE nên lọc bỏ hoặc bắt người dùng chọn lại trước khi lưu, nếu không `POST /api/words` sẽ trả `400`.
 - `translate-word` không trả các dạng từ khác (`PastSimple`, `Plural`…). Để điền luôn mục Dạng từ, gọi thêm `suggest-word-forms` với `partsOfSpeech` lấy từ `senses[].partOfSpeech` (xem 2.11), rồi nối kết quả vào sau `forms[0]` (dạng `Base`).
 
 ### 2.5. Kiểm tra chính tả trước khi lưu

@@ -1,5 +1,5 @@
 /**
- * Backend DTOs for the auth endpoints (see src/FE_AUTH_API_RESPONSE.md).
+ * Backend DTOs for the auth endpoints (see docs/api/FE_AUTH_API_RESPONSE.md).
  * The rest of the app only sees `AuthTokens` / `AuthUser` via mappers.
  */
 export interface LoginRequest {

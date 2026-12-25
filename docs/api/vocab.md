@@ -2,7 +2,7 @@
 
 Tài liệu mô tả contract các API Sổ từ vựng cá nhân (Personal Vocabulary) để FE triển khai màn hình danh sách từ, chi tiết từ, thêm/sửa/xóa từ và các thành phần con.
 
-Quy ước chung (base response, đăng nhập, token) xem thêm `docs/FE-AUTH-API-RESPONSE.md`.
+Quy ước chung (base response, đăng nhập, token) xem thêm `docs/api/FE_AUTH_API_RESPONSE.md`.
 
 ---
 

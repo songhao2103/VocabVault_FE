@@ -1,4 +1,4 @@
-/** DTOs of the Permissions / Roles API (see role-per-api.md). */
+/** DTOs of the Permissions / Roles API (see docs/api/role-per-api.md). */
 
 export interface PermissionDto {
   id: string

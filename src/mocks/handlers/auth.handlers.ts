@@ -14,7 +14,7 @@ import {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-/** Mirrors `POST /api/Auth/login|refresh|logout` (see src/FE_AUTH_API_RESPONSE.md). */
+/** Mirrors `POST /api/Auth/login|refresh|logout` (see docs/api/FE_AUTH_API_RESPONSE.md). */
 export const authHandlers = [
   http.post<never, Partial<LoginRequest>>(apiUrl('/Auth/login'), async ({ request }) => {
     await delay(500)
