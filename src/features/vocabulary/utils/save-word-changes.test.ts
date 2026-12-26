@@ -14,6 +14,8 @@ const baseline: WordDetail = {
   text: 'read',
   slug: 'read',
   note: null,
+  popularity: 3,
+  isLearned: false,
   createdAt: '2026-12-17T00:00:00Z',
   updatedAt: null,
   senses: [
@@ -101,6 +103,24 @@ describe('saveWordChanges', () => {
       vi.fn(),
     )
     expect(requests).toBe(0)
+  })
+
+  it('sends the popularity only when it was picked', async () => {
+    const api = createApi()
+    const values = toWordEditorValues(baseline)
+    await saveWordChanges(asApi(api), baseline, parse({ ...values, popularity: '5' }), vi.fn())
+    expect(api.updateWord).toHaveBeenLastCalledWith('w1', {
+      text: 'read',
+      note: null,
+      popularity: 5,
+    })
+    // Another word: the server rates it again.
+    await saveWordChanges(asApi(api), baseline, parse({ ...values, text: 'write' }), vi.fn())
+    expect(api.updateWord).toHaveBeenLastCalledWith('w1', {
+      text: 'write',
+      note: null,
+      popularity: null,
+    })
   })
 
   it('sends the saved audio back when a pronunciation is edited', async () => {
@@ -233,6 +253,7 @@ describe('word editor schema', () => {
       parse({
         text: '  read ',
         note: '',
+        popularity: 'auto',
         senses: [
           {
             partOfSpeech: 'Verb',
@@ -261,6 +282,7 @@ describe('word editor schema', () => {
       ],
       forms: [],
       topicIds: ['t1'],
+      popularity: null,
     })
   })
 })

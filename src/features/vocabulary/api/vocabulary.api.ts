@@ -25,6 +25,7 @@ export const VOCABULARY_ENDPOINTS = {
   topic: '/topics/:topicId',
   words: '/words',
   word: '/words/:wordId',
+  wordLearned: '/words/:wordId/learned',
   wordSenses: '/words/:wordId/senses',
   sense: '/word-senses/:senseId',
   senseExamples: '/word-senses/:senseId/examples',
@@ -67,6 +68,12 @@ export const wordsApi = {
 
   update: (wordId: string, body: UpdateWordRequest) =>
     apiClient.put<WordDetail, UpdateWordRequest>(buildUrl(E.word, { wordId }), body),
+
+  /** Returns the new state. */
+  setLearned: (wordId: string, isLearned: boolean) =>
+    apiClient.put<boolean, { isLearned: boolean }>(buildUrl(E.wordLearned, { wordId }), {
+      isLearned,
+    }),
 
   remove: (wordId: string) => apiClient.delete<boolean>(buildUrl(E.word, { wordId })),
 }

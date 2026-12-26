@@ -18,6 +18,8 @@ const word: WordDetail = {
   text: 'go',
   slug: 'go',
   note: null,
+  popularity: null,
+  isLearned: false,
   createdAt: '2026-12-17T00:00:00Z',
   updatedAt: null,
   senses: [],

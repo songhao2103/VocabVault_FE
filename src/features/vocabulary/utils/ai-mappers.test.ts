@@ -55,6 +55,7 @@ describe('mergeTranslation', () => {
     const current: WordEditorValues = {
       text: 'run',
       note: 'my note',
+      popularity: 'auto',
       senses: [
         {
           serverId: 's1',
