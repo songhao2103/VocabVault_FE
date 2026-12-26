@@ -87,7 +87,10 @@ describe('playPronunciation', () => {
     vi.stubGlobal('speechSynthesis', {
       speak,
       cancel: vi.fn(),
-      getVoices: () => [{ name: 'Test', lang: 'en', localService: true }],
+      getVoices: () => [
+        { name: 'Test US', lang: 'en-US', localService: true },
+        { name: 'Test UK', lang: 'en-GB', localService: true },
+      ],
     })
   })
   afterEach(() => {
