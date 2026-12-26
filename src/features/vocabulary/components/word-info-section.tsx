@@ -1,13 +1,15 @@
 import { BookOpenText } from 'lucide-react'
-import { FormInput, FormTextarea } from '@/components/form'
-import { LIMITS } from '../constants'
+import { FormInput, FormSelect, FormTextarea } from '@/components/form'
+import { LIMITS, POPULARITY_OPTIONS } from '../constants'
 import { useWordEditorForm } from '../hooks/use-word-editor-form'
 import { AiAskButton, AskAiField } from './ai-ask-button'
 import { AiFillButton } from './ai-fill-button'
 import { useSpellingCheck } from '../hooks/use-spelling-check'
+import { AUTO_POPULARITY } from '../schemas/word-editor.schema'
 import type { WordDetail } from '../types'
 import { getWordPronunciations } from '../utils/word-audio'
 import { AiSpellingHint } from './ai-spelling-hint'
+import { LearnedSwitch } from './learned-switch'
 import { PronunciationButton } from './pronunciation-button'
 import { SectionCard } from './section-card'
 
@@ -20,6 +22,13 @@ export interface WordInfoSectionProps {
 export function WordInfoSection({ mode, word }: WordInfoSectionProps) {
   const { control } = useWordEditorForm()
   const spelling = useSpellingCheck(mode)
+  // A saved rating can be changed but not cleared: the server ignores null.
+  const popularityOptions = word?.popularity
+    ? POPULARITY_OPTIONS
+    : [
+        { value: AUTO_POPULARITY, label: word ? 'Chưa đánh giá' : 'Để AI đánh giá' },
+        ...POPULARITY_OPTIONS,
+      ]
   return (
     <SectionCard
       icon={<BookOpenText />}
@@ -72,6 +81,20 @@ export function WordInfoSection({ mode, word }: WordInfoSectionProps) {
           placeholder="vd. Động từ bất quy tắc"
         />
       </AskAiField>
+      <div className="grid items-start gap-4 sm:grid-cols-2">
+        <FormSelect
+          control={control}
+          name="popularity"
+          label="Độ phổ biến"
+          options={popularityOptions}
+          description={
+            word
+              ? 'Khi đổi sang từ khác mà không chọn lại, AI sẽ đánh giá lại.'
+              : 'Để AI đánh giá thì lưu có thể chậm thêm vài giây.'
+          }
+        />
+        {word && <LearnedSwitch word={word} label="Đã thuộc" description="Lưu ngay khi bật/tắt." />}
+      </div>
     </SectionCard>
   )
 }

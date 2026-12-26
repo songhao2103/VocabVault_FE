@@ -7,6 +7,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from '@tanstack/react-query'
+import { patchEntityInLists } from '@/lib/query'
 import type { ListParams } from '@/services'
 import { topicsApi, wordPartsApi, wordsApi } from '../api/vocabulary.api'
 import { topicKeys, wordKeys } from '../api/vocabulary.keys'
@@ -18,6 +19,7 @@ import type {
   TopicRequest,
   WordDetail,
   WordListFilters,
+  WordSummary,
 } from '../types'
 import { saveWordChanges, type OnCreated, type WordEditorApi } from '../utils/save-word-changes'
 import { hasMissingAudio } from '../utils/word-audio'
@@ -130,6 +132,35 @@ export function useSaveWord(wordId: string) {
         queryClient.invalidateQueries({ queryKey: wordKeys.detail(wordId) }),
         queryClient.invalidateQueries({ queryKey: wordKeys.lists() }),
       ]),
+  })
+}
+
+/** Marks a word as learned / not learned (shown immediately, reverted on error). */
+export function useSetLearned(wordId: string) {
+  const queryClient = useQueryClient()
+  const detailKey = wordKeys.detail(wordId)
+  const patchDetail = (isLearned: boolean) =>
+    queryClient.setQueryData<WordDetail>(detailKey, (word) => word && { ...word, isLearned })
+  return useMutation({
+    mutationFn: (isLearned: boolean) => wordsApi.setLearned(wordId, isLearned),
+    onMutate: async (isLearned) => {
+      await queryClient.cancelQueries({ queryKey: detailKey })
+      const rollbackLists = await patchEntityInLists<WordSummary>(
+        queryClient,
+        wordKeys.lists(),
+        (word) => word.id === wordId,
+        (word) => ({ ...word, isLearned }),
+      )
+      patchDetail(isLearned)
+      return { rollbackLists }
+    },
+    onSuccess: patchDetail,
+    onError: (_error, isLearned, context) => {
+      context?.rollbackLists()
+      patchDetail(!isLearned)
+    },
+    // The state drives the order and the filters of the list.
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: wordKeys.lists() }),
   })
 }
 

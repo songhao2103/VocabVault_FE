@@ -5,6 +5,7 @@ import {
   FORM_TYPES,
   PARTS_OF_SPEECH,
   type CreateWordRequest,
+  type Popularity,
   type PronunciationRequest,
   type WordDetail,
   type WordPronunciation,
@@ -61,10 +62,16 @@ const formVariantSchema = z.object({
   pronunciations: z.array(pronunciationSchema),
 })
 
+/** Select value meaning "not rated": the server's AI decides. */
+export const AUTO_POPULARITY = 'auto'
+const POPULARITY_VALUES = [AUTO_POPULARITY, '1', '2', '3', '4', '5'] as const
+type PopularityValue = (typeof POPULARITY_VALUES)[number]
+
 export const wordEditorSchema = z
   .object({
     text: required('Từ', LIMITS.text),
     note: optional(LIMITS.note),
+    popularity: z.enum(POPULARITY_VALUES),
     senses: z.array(senseSchema).max(LIMITS.maxSenses, `Tối đa ${LIMITS.maxSenses} nghĩa`),
     forms: z.array(formVariantSchema).max(LIMITS.maxForms, `Tối đa ${LIMITS.maxForms} dạng từ`),
     topicIds: z.array(z.string()),
@@ -127,6 +134,7 @@ export const emptyFormVariant = (formType = '', formText = ''): FormVariantValue
 export const emptyWordEditorValues = (): WordEditorValues => ({
   text: '',
   note: '',
+  popularity: AUTO_POPULARITY,
   senses: [emptySense()],
   forms: [],
   topicIds: [],
@@ -137,10 +145,17 @@ export const emptyWordEditorValues = (): WordEditorValues => ({
 /** '' → null for optional API fields. */
 export const nullable = <T extends string>(value: T | ''): T | null => (value === '' ? null : value)
 
+export const toPopularityValue = (popularity: Popularity | null): PopularityValue =>
+  popularity === null ? AUTO_POPULARITY : `${popularity}`
+
+export const fromPopularityValue = (value: PopularityValue): Popularity | null =>
+  value === AUTO_POPULARITY ? null : (Number(value) as Popularity)
+
 export function toWordEditorValues(word: WordDetail): WordEditorValues {
   return {
     text: word.text,
     note: word.note ?? '',
+    popularity: toPopularityValue(word.popularity),
     senses: [...word.senses]
       .sort((a, b) => a.senseOrder - b.senseOrder)
       .map((sense) => ({
@@ -216,5 +231,6 @@ export function toCreateWordRequest(values: WordEditorOutput): CreateWordRequest
       pronunciations: form.pronunciations.map((item) => toPronunciationRequest(item)),
     })),
     topicIds: values.topicIds,
+    popularity: fromPopularityValue(values.popularity),
   }
 }

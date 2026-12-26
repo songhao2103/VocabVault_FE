@@ -33,11 +33,15 @@ export const ACCENTS = ['US', 'UK'] as const
 export const RELATION_TYPES = ['Synonym', 'Antonym', 'Related', 'Derived', 'Variant'] as const
 export const AUDIO_SOURCES = ['Manual', 'ExternalApi', 'Generated'] as const
 
+/** 5 = very common ... 1 = rare. */
+export const POPULARITY_LEVELS = [5, 4, 3, 2, 1] as const
+
 export type PartOfSpeech = (typeof PARTS_OF_SPEECH)[number]
 export type FormType = (typeof FORM_TYPES)[number]
 export type Accent = (typeof ACCENTS)[number]
 export type RelationType = (typeof RELATION_TYPES)[number]
 export type AudioSource = (typeof AUDIO_SOURCES)[number]
+export type Popularity = (typeof POPULARITY_LEVELS)[number]
 
 // ------------------------------------------------------------------ responses
 
@@ -62,6 +66,10 @@ export interface WordSummary {
   text: string
   slug: string
   note: string | null
+  /** null: not rated yet. */
+  popularity: Popularity | null
+  /** Marked as learned by the user. */
+  isLearned: boolean
   /** Distinct, in sense order. */
   partsOfSpeech: PartOfSpeech[]
   /** In sense order. */
@@ -135,6 +143,10 @@ export interface WordDetail {
   text: string
   slug: string
   note: string | null
+  /** null: not rated yet. */
+  popularity: Popularity | null
+  /** Marked as learned by the user. */
+  isLearned: boolean
   createdAt: string
   updatedAt: string | null
   /** Sorted by senseOrder. */
@@ -151,6 +163,9 @@ export interface WordDetail {
 export interface WordListFilters {
   topicId?: string
   partOfSpeech?: PartOfSpeech
+  popularity?: Popularity
+  /** Omitted: learned and not learned. */
+  isLearned?: boolean
 }
 
 export interface ExampleRequest {
@@ -187,11 +202,15 @@ export interface CreateWordRequest {
   senses: (SenseRequest & { examples: ExampleRequest[] | null })[] | null
   forms: (FormRequest & { pronunciations: PronunciationRequest[] | null })[] | null
   topicIds: string[] | null
+  /** null: rated by the server's AI (the request may take ~8s longer). */
+  popularity: Popularity | null
 }
 
 export interface UpdateWordRequest {
   text: string
   note: string | null
+  /** null: unchanged, or rated again by the server's AI when `text` changes. */
+  popularity: Popularity | null
 }
 
 export interface CreateRelationRequest {

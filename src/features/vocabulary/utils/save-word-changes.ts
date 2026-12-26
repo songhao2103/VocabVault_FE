@@ -1,6 +1,7 @@
 import type { WordPartsApi } from '../api/vocabulary.api'
 import { WORD_ERROR_CODES } from '../constants'
 import {
+  fromPopularityValue,
   nullable,
   toExampleRequest,
   toFormRequest,
@@ -93,10 +94,18 @@ export async function saveWordChanges(
   const wordId = baseline.id
 
   // ---------------------------------------------------------------- word
-  if (!same(baseline.text, values.text) || !same(baseline.note, values.note)) {
+  const popularity = fromPopularityValue(values.popularity)
+  const popularityChanged = popularity !== baseline.popularity
+  if (!same(baseline.text, values.text) || !same(baseline.note, values.note) || popularityChanged) {
     await run(
       '',
-      () => api.updateWord(wordId, { text: values.text, note: nullable(values.note) }),
+      () =>
+        api.updateWord(wordId, {
+          text: values.text,
+          note: nullable(values.note),
+          // Sent only when picked, so that a new `text` gets its own rating.
+          popularity: popularityChanged ? popularity : null,
+        }),
       DUPLICATE_CONFLICT,
     )
   }

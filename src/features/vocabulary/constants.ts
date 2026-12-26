@@ -4,9 +4,11 @@ import {
   ACCENTS,
   FORM_TYPES,
   PARTS_OF_SPEECH,
+  POPULARITY_LEVELS,
   RELATION_TYPES,
   type FormType,
   type PartOfSpeech,
+  type Popularity,
   type RelationType,
   type SentenceIssueType,
   type TranslationAccuracy,
@@ -55,6 +57,24 @@ export const PART_OF_SPEECH_OPTIONS: Option<PartOfSpeech>[] = PARTS_OF_SPEECH.ma
   value,
   label: `${PART_OF_SPEECH_CONFIG[value].label} (${PART_OF_SPEECH_CONFIG[value].short})`,
 }))
+
+export const POPULARITY_CONFIG: Record<Popularity, { label: string; badge: AppBadgeVariant }> = {
+  5: { label: 'Rất phổ biến', badge: 'success' },
+  4: { label: 'Phổ biến', badge: 'info' },
+  3: { label: 'Khá phổ biến', badge: 'warning' },
+  2: { label: 'Ít gặp', badge: 'secondary' },
+  1: { label: 'Hiếm gặp', badge: 'outline' },
+}
+
+export const POPULARITY_OPTIONS: Option[] = POPULARITY_LEVELS.map((value) => ({
+  value: String(value),
+  label: POPULARITY_CONFIG[value].label,
+}))
+
+export const LEARNED_OPTIONS: Option[] = [
+  { value: 'false', label: 'Chưa thuộc' },
+  { value: 'true', label: 'Đã thuộc' },
+]
 
 export const FORM_TYPE_OPTIONS: Option<FormType>[] = FORM_TYPES.map((value) => ({
   value,

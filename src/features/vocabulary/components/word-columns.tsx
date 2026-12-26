@@ -6,10 +6,12 @@ import {
   type DataTableColumnDef,
 } from '@/components/data-table'
 import { formatDateTime } from '@/utils/date'
-import { PART_OF_SPEECH_CONFIG, wordPath } from '../constants'
+import { PART_OF_SPEECH_CONFIG, POPULARITY_CONFIG, wordPath } from '../constants'
 import type { WordSummary } from '../types'
 import type { PronunciationSource } from '../utils/play-pronunciation'
+import { LearnedSwitch } from './learned-switch'
 import { PartOfSpeechBadge } from './part-of-speech-badge'
+import { PopularityBadge } from './popularity-badge'
 import { PronunciationButton } from './pronunciation-button'
 
 export interface WordColumnActions {
@@ -86,6 +88,32 @@ export function getWordColumns(actions: WordColumnActions): DataTableColumnDef<W
         ) : (
           <span className="text-muted-foreground">Chưa có nghĩa</span>
         ),
+    },
+    {
+      id: 'popularity',
+      accessorKey: 'popularity',
+      enableSorting: false,
+      meta: {
+        label: 'Độ phổ biến',
+        exportValue: (word) => (word.popularity ? POPULARITY_CONFIG[word.popularity].label : ''),
+      },
+      size: 140,
+      header: ({ column }) => <DataTableColumnHeader column={column} />,
+      cell: ({ row }) => <PopularityBadge value={row.original.popularity} />,
+    },
+    {
+      id: 'isLearned',
+      accessorKey: 'isLearned',
+      enableSorting: false,
+      meta: {
+        label: 'Đã thuộc',
+        exportValue: (word) => (word.isLearned ? 'Đã thuộc' : 'Chưa thuộc'),
+      },
+      size: 110,
+      header: ({ column }) => <DataTableColumnHeader column={column} />,
+      cell: ({ row }) => (
+        <LearnedSwitch word={row.original} aria-label={`Đã thuộc "${row.original.text}"`} />
+      ),
     },
     {
       id: 'createdAt',
