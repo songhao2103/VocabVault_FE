@@ -1,11 +1,11 @@
 import { ArrowRight, Check, CheckCircle2, CircleX, Flag, Sparkles, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { AppBadge } from '@/components/common'
-import type { AudioAttribution } from '@/features/vocabulary'
+import { SpeakButton, type AudioAttribution } from '@/features/vocabulary'
 import { cn } from '@/lib/utils'
 import { FLASHCARD_ANSWERS } from '../constants'
 import type { AnswerFeedback, Question, QuestionResult } from '../types'
-import { reviewPairs } from '../utils/session'
+import { getFilledSentence, reviewPairs } from '../utils/session'
 import { WordLink } from './word-link'
 
 const LINK_CLASS = 'underline underline-offset-4'
@@ -30,6 +30,15 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
       <span className="break-words">{children}</span>
     </div>
+  )
+}
+
+/** An English sentence with a button to hear it. */
+function Sentence({ text, label }: { text: string; label: string }) {
+  return (
+    <>
+      {text} <SpeakButton text={text} label={label} className="align-middle" />
+    </>
   )
 }
 
@@ -68,7 +77,9 @@ function FeedbackView({ feedback, answer }: { feedback: AnswerFeedback; answer: 
         </ul>
       )}
       {feedback.correctedAnswer && feedback.correctedAnswer.trim() !== answer?.trim() && (
-        <Row label="Câu đã sửa">{feedback.correctedAnswer}</Row>
+        <Row label="Câu đã sửa">
+          <Sentence text={feedback.correctedAnswer} label="câu đã sửa" />
+        </Row>
       )}
       {feedback.comment && (
         <p className="flex gap-2 text-muted-foreground italic">
@@ -113,6 +124,10 @@ export function QuestionResultPanel({
   // Choices, pairs and flashcards already show it in the question itself.
   const showSubmitted =
     submitted?.answer && question.type !== 'Flashcard' && question.type !== 'MeaningChoice'
+  // A sentence the AI left unchanged is good English; a wrong one is not read aloud.
+  const submittedIsGood =
+    !!submitted?.answer && feedback?.correctedAnswer.trim() === submitted.answer.trim()
+  const filledSentence = question.type === 'FillBlank' ? getFilledSentence(question, result) : null
   const Icon = result.isReported ? Flag : result.isCorrect ? CheckCircle2 : CircleX
 
   return (
@@ -137,7 +152,15 @@ export function QuestionResultPanel({
         {getHeading(question, result)}
       </p>
 
-      {showSubmitted && <Row label="Câu trả lời của bạn">{submitted.answer}</Row>}
+      {showSubmitted && (
+        <Row label="Câu trả lời của bạn">
+          {submittedIsGood ? (
+            <Sentence text={submitted.answer ?? ''} label="câu trả lời" />
+          ) : (
+            submitted.answer
+          )}
+        </Row>
+      )}
       {mainAnswer && (
         <Row label="Đáp án">
           <span className="font-semibold">{mainAnswer}</span>
@@ -146,10 +169,17 @@ export function QuestionResultPanel({
           )}
         </Row>
       )}
+      {filledSentence && (
+        <Row label="Câu hoàn chỉnh">
+          <Sentence text={filledSentence} label="câu hoàn chỉnh" />
+        </Row>
+      )}
       {answerKey.translation && <Row label="Bản dịch">{answerKey.translation}</Row>}
       {feedback && <FeedbackView feedback={feedback} answer={submitted?.answer ?? null} />}
       {answerKey.sampleAnswer && (
-        <Row label="Câu mẫu (không phải đáp án duy nhất)">{answerKey.sampleAnswer}</Row>
+        <Row label="Câu mẫu (không phải đáp án duy nhất)">
+          <Sentence text={answerKey.sampleAnswer} label="câu mẫu" />
+        </Row>
       )}
       {result.wordIds.length > 0 && (
         <p className="flex flex-wrap gap-x-3 gap-y-1">

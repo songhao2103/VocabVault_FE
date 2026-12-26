@@ -1,4 +1,5 @@
 import type { Accent } from '../types'
+import { speak } from './speech'
 
 export interface PronunciationSource {
   text: string
@@ -6,8 +7,6 @@ export interface PronunciationSource {
   /** null: read by the browser's speech synthesis instead. */
   audioUrl: string | null
 }
-
-const SPEECH_LANG: Record<Accent, string> = { US: 'en-US', UK: 'en-GB' }
 
 let current: AbortController | null = null
 
@@ -22,26 +21,6 @@ function playFile(url: string, signal: AbortSignal) {
     audio.onended = () => resolve()
     audio.onerror = () => reject(new Error('Audio file cannot be played'))
     audio.play().catch(reject)
-  })
-}
-
-function speak(text: string, accent: Accent, signal: AbortSignal) {
-  return new Promise<void>((resolve, reject) => {
-    if (!('speechSynthesis' in window)) {
-      reject(new Error('Speech synthesis is not supported'))
-      return
-    }
-    const utterance = new SpeechSynthesisUtterance(text)
-    utterance.lang = SPEECH_LANG[accent]
-    utterance.onend = () => resolve()
-    utterance.onerror = () => reject(new Error('Speech synthesis failed'))
-    signal.addEventListener('abort', () => {
-      // Settled first: cancelling also fires `onerror`.
-      resolve()
-      utterance.onerror = null
-      window.speechSynthesis.cancel()
-    })
-    window.speechSynthesis.speak(utterance)
   })
 }
 

@@ -1,7 +1,13 @@
 import { ShieldCheck } from 'lucide-react'
 import type { NavItem } from '@/types/navigation'
+import { ROLE_PERMISSIONS } from './constants'
 
-// No permission gate yet: every screen is open, the API answers 403 when needed.
 export const accessControlNavItems: NavItem[] = [
-  { id: 'roles', label: 'Vai trò', icon: ShieldCheck, path: '/roles' },
+  {
+    id: 'roles',
+    label: 'Vai trò',
+    icon: ShieldCheck,
+    path: '/roles',
+    permission: ROLE_PERMISSIONS.view,
+  },
 ]

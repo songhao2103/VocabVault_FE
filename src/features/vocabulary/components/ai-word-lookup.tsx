@@ -182,6 +182,7 @@ function TranslationResult({
             sense={sense}
             highlighted={index === 0}
             renderSentence={renderSentence}
+            englishSide={translation.sourceLanguage === 'en' ? 'source' : 'translation'}
             meaningAction={
               enToVi ? (
                 renderSenseAction?.(sense, translation)

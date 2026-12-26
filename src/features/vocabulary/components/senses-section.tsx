@@ -8,16 +8,17 @@ import {
   Trash2,
 } from 'lucide-react'
 import { useState, type DragEvent } from 'react'
-import { useFieldArray } from 'react-hook-form'
+import { useFieldArray, useWatch } from 'react-hook-form'
 import { AppBadge, AppButton, AppTooltip } from '@/components/common'
 import { FormInput, FormSelect, FormTextarea } from '@/components/form'
 import { cn } from '@/lib/utils'
 import { LIMITS, PART_OF_SPEECH_OPTIONS } from '../constants'
 import { emptyExample, emptySense } from '../schemas/word-editor.schema'
-import { AiAskButton, AskAiField } from './ai-ask-button'
+import { AiAskButton, AskAiField, type AskAiPath } from './ai-ask-button'
 import { AiExampleCheck } from './ai-example-check'
 import { AiSenseCheck } from './ai-sense-check'
 import { SectionCard, SectionEmpty } from './section-card'
+import { SpeakButton } from './speak-button'
 import { useWordEditorForm } from '../hooks/use-word-editor-form'
 
 /**
@@ -177,12 +178,18 @@ export function SensesSection() {
               </div>
               <AskAiField
                 ask={
-                  <AiAskButton
-                    field="EnglishDefinition"
-                    path={`senses.${index}.englishDefinition`}
-                    label={`Định nghĩa tiếng Anh (nghĩa ${index + 1})`}
-                    senseIndex={index}
-                  />
+                  <>
+                    <SpeakField
+                      path={`senses.${index}.englishDefinition`}
+                      label={`định nghĩa (nghĩa ${index + 1})`}
+                    />
+                    <AiAskButton
+                      field="EnglishDefinition"
+                      path={`senses.${index}.englishDefinition`}
+                      label={`Định nghĩa tiếng Anh (nghĩa ${index + 1})`}
+                      senseIndex={index}
+                    />
+                  </>
                 }
               >
                 <FormTextarea
@@ -221,6 +228,13 @@ export function SensesSection() {
   )
 }
 
+/** Reads the current (maybe unsaved) value of an English input. */
+function SpeakField({ path, label }: { path: AskAiPath; label: string }) {
+  const { control } = useWordEditorForm()
+  const text = useWatch({ control, name: path as 'text' })
+  return <SpeakButton text={text} label={label} />
+}
+
 function SenseExamples({ senseIndex }: { senseIndex: number }) {
   const { control } = useWordEditorForm()
   const { fields, append, remove } = useFieldArray({
@@ -256,13 +270,19 @@ function SenseExamples({ senseIndex }: { senseIndex: number }) {
         >
           <AskAiField
             ask={
-              <AiAskButton
-                field="ExampleEnglish"
-                path={`senses.${senseIndex}.examples.${index}.englishText`}
-                label={`Câu ví dụ ${index + 1} (tiếng Anh)`}
-                senseIndex={senseIndex}
-                exampleIndex={index}
-              />
+              <>
+                <SpeakField
+                  path={`senses.${senseIndex}.examples.${index}.englishText`}
+                  label={`câu ví dụ ${index + 1} (nghĩa ${senseIndex + 1})`}
+                />
+                <AiAskButton
+                  field="ExampleEnglish"
+                  path={`senses.${senseIndex}.examples.${index}.englishText`}
+                  label={`Câu ví dụ ${index + 1} (tiếng Anh)`}
+                  senseIndex={senseIndex}
+                  exampleIndex={index}
+                />
+              </>
             }
           >
             <FormTextarea

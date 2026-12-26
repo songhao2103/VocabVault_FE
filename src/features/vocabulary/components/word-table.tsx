@@ -113,7 +113,7 @@ export function WordTable() {
   const hasFilter = Object.values(filters).some((value) => value !== undefined)
 
   return (
-    <div className="grid min-w-0 gap-4">
+    <div className="grid min-w-0 grid-cols-1 gap-4">
       <TopicBar selectedId={filters.topicId} onSelect={(id) => setFilters({ topicId: id })} />
       <DataTable
         table={table}

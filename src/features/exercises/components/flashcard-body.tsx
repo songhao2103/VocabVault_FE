@@ -1,7 +1,7 @@
 import { Check, RotateCcw, X } from 'lucide-react'
 import { useState } from 'react'
 import { AppButton } from '@/components/common'
-import { PART_OF_SPEECH_CONFIG } from '@/features/vocabulary'
+import { PART_OF_SPEECH_CONFIG, SpeakButton } from '@/features/vocabulary'
 import { FLASHCARD_ANSWERS } from '../constants'
 import type { QuestionOf } from '../types'
 
@@ -30,11 +30,23 @@ export function FlashcardBody({ question, editable, submitting, onAnswer }: Flas
           <div className="grid gap-2 border-t pt-3" aria-live="polite">
             <span className="text-xl font-medium text-primary">{content.meaning}</span>
             {content.englishDefinition && (
-              <span className="text-sm text-muted-foreground">{content.englishDefinition}</span>
+              <span className="text-sm text-muted-foreground">
+                {content.englishDefinition}{' '}
+                <SpeakButton
+                  text={content.englishDefinition}
+                  label="định nghĩa"
+                  className="align-middle"
+                />
+              </span>
             )}
             {content.exampleEnglish && (
               <span className="text-sm">
-                <span className="italic">{content.exampleEnglish}</span>
+                <span className="italic">{content.exampleEnglish}</span>{' '}
+                <SpeakButton
+                  text={content.exampleEnglish}
+                  label="câu ví dụ"
+                  className="align-middle"
+                />
                 {content.exampleVietnamese && (
                   <span className="block text-muted-foreground">{content.exampleVietnamese}</span>
                 )}

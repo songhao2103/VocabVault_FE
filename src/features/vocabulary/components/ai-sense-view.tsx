@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import { PART_OF_SPEECH_CONFIG } from '../constants'
 import type { AiPronunciation, AiSense } from '../types'
 import { isPartOfSpeech } from '../utils/ai-mappers'
+import { SpeakButton } from './speak-button'
 
 export function AiPartOfSpeech({ value }: { value: string }) {
   return (
@@ -34,6 +35,8 @@ export interface AiSenseViewProps {
   sense: AiSense
   /** Renders a sentence (e.g. with clickable words). Plain text by default. */
   renderSentence?: (sentence: string) => ReactNode
+  /** Which side of the examples is in English (read aloud). */
+  englishSide?: 'source' | 'translation'
   /** Extra controls next to the meaning. */
   meaningAction?: ReactNode
   highlighted?: boolean
@@ -44,6 +47,7 @@ export interface AiSenseViewProps {
 export function AiSenseView({
   sense,
   renderSentence = (sentence) => sentence,
+  englishSide = 'source',
   meaningAction,
   highlighted,
   className,
@@ -61,13 +65,25 @@ export function AiSenseView({
         <span className="font-semibold">{sense.meaning}</span>
         {meaningAction}
       </div>
-      {sense.definition && <p className="text-sm text-muted-foreground">{sense.definition}</p>}
+      {sense.definition && (
+        <div className="flex items-start gap-1 text-sm text-muted-foreground">
+          <p className="min-w-0">{sense.definition}</p>
+          <SpeakButton text={sense.definition} label="định nghĩa" className="-my-0.5 shrink-0" />
+        </div>
+      )}
       {sense.examples.length > 0 && (
         <ul className="grid gap-1.5 border-l-2 pl-3">
           {sense.examples.map((example, index) => (
-            <li key={index} className="grid text-sm">
-              <span>{renderSentence(example.source)}</span>
-              <span className="text-muted-foreground">{example.translation}</span>
+            <li key={index} className="flex items-start gap-1 text-sm">
+              <div className="grid min-w-0">
+                <span>{renderSentence(example.source)}</span>
+                <span className="text-muted-foreground">{example.translation}</span>
+              </div>
+              <SpeakButton
+                text={example[englishSide]}
+                label={`câu ví dụ ${index + 1}`}
+                className="-my-0.5 shrink-0"
+              />
             </li>
           ))}
         </ul>

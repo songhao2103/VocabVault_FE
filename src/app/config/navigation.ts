@@ -1,7 +1,6 @@
 import { accessControlNavItems } from '@/features/access-control'
 import { dashboardNavItems } from '@/features/dashboard'
 import { exerciseNavItems } from '@/features/exercises'
-import { showcaseNavItems } from '@/features/showcase'
 import { userNavItems } from '@/features/users'
 import { vocabularyNavItems } from '@/features/vocabulary'
 import type { NavSection } from '@/types/navigation'
@@ -14,5 +13,4 @@ import type { NavSection } from '@/types/navigation'
 export const navigation: NavSection[] = [
   { id: 'main', items: [...dashboardNavItems, ...vocabularyNavItems, ...exerciseNavItems] },
   { id: 'system', title: 'Hệ thống', items: [...userNavItems, ...accessControlNavItems] },
-  { id: 'dev', title: 'Phát triển', items: [...showcaseNavItems] },
 ]

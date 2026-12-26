@@ -149,7 +149,7 @@ export function DataTable<TData>({
   }
 
   return (
-    <div className={cn('flex flex-col gap-3', className)}>
+    <div className={cn('flex min-w-0 flex-col gap-3', className)}>
       {toolbar}
       <div className="relative overflow-hidden rounded-md border">
         {fetching && !loading && (

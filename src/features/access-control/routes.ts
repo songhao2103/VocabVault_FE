@@ -1,9 +1,10 @@
 import { defineRoutes, lazyPage } from '@/lib/router'
+import { ROLE_PERMISSIONS } from './constants'
 
 export const accessControlRoutes = defineRoutes([
   {
     path: '/roles',
-    handle: { breadcrumb: 'Vai trò' },
+    handle: { breadcrumb: 'Vai trò', permission: ROLE_PERMISSIONS.view },
     children: [
       {
         index: true,

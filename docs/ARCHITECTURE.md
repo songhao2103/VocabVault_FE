@@ -62,12 +62,12 @@ ui/ (shadcn primitives, có thể regenerate bằng CLI)
 ```
 RootLayout (title, scroll, navigation progress)
 ├── GuestRoute → AuthLayout → /login, /register
-├── ProtectedRoute → MainLayout → PermissionOutlet → routes của features
+├── ProtectedRoute → MainLayout → PermissionProvider → routes của features
 ├── ErrorLayout → /403, /500
 └── * → NotFound
 ```
 
-- Mỗi route khai báo `handle: { title, breadcrumb, permission }`. `PermissionOutlet` kiểm tra quyền của **mọi** route đang match, nên quyền đặt ở route cha áp cho cả route con.
+- Mỗi route khai báo `handle: { title, breadcrumb, permission }`. `PermissionProvider` (`app/providers/permission-provider.tsx`) kiểm tra quyền của **mọi** route đang match và chuyển sang `/403` nếu thiếu, nên quyền đặt ở route cha áp cho cả route con.
 - Trang được lazy-load bằng `lazyPage(() => import('./pages/x'), 'XPage')`.
 - Breadcrumb và `document.title` sinh tự động từ `handle`.
 

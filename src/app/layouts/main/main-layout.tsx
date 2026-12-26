@@ -1,8 +1,8 @@
 import { Suspense } from 'react'
-import { useLocation } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
 import { AppErrorBoundary } from '@/components/common/app-error-boundary'
 import { AppLoading } from '@/components/common/app-loading'
-import { PermissionOutlet } from '@/app/router/route-guards'
+import { PermissionProvider } from '@/app/providers/permission-provider'
 import { Header } from './header'
 import { NavigationProgress } from './navigation-progress'
 import { Sidebar } from './sidebar'
@@ -22,7 +22,9 @@ export function MainLayout() {
         <main id="main-content" className="flex-1 p-4 lg:p-6">
           <AppErrorBoundary resetKeys={[pathname]}>
             <Suspense fallback={<AppLoading variant="page" />}>
-              <PermissionOutlet />
+              <PermissionProvider>
+                <Outlet />
+              </PermissionProvider>
             </Suspense>
           </AppErrorBoundary>
         </main>

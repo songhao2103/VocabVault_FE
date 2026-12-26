@@ -6,6 +6,7 @@ import { SENTENCE_ISSUE_CONFIG } from '../constants'
 import type { SentenceCheck } from '../types'
 import { HighlightedText } from './ai-highlighted-text'
 import { ClickableSentence } from './ai-context-lookup'
+import { SpeakButton } from './speak-button'
 
 export interface SentenceCheckResultProps {
   /** The sentence that was sent. */
@@ -59,6 +60,8 @@ export function SentenceCheckResult({
         {suggestions.length > 0 && (
           <AppBadge variant="outline">{suggestions.length} gợi ý văn phong</AppBadge>
         )}
+        {/* Otherwise next to the corrected sentence below. */}
+        {!changed && <SpeakButton text={result.correctedSentence} label="câu của bạn" />}
       </div>
 
       {result.issues.length > 0 && (
@@ -94,7 +97,17 @@ export function SentenceCheckResult({
       {changed && (
         <div className="grid gap-1">
           <span className="text-xs font-medium text-muted-foreground">Câu đã sửa</span>
-          <ClickableSentence sentence={result.correctedSentence} className="font-medium" />
+          <div className="flex items-start gap-1">
+            <ClickableSentence
+              sentence={result.correctedSentence}
+              className="min-w-0 font-medium"
+            />
+            <SpeakButton
+              text={result.correctedSentence}
+              label="câu đã sửa"
+              className="-my-0.5 shrink-0"
+            />
+          </div>
         </div>
       )}
       <div className="grid gap-1">

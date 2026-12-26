@@ -7,6 +7,7 @@ import type {
   Pair,
   Question,
   QuestionOf,
+  QuestionResult,
   SessionDetail,
 } from '../types'
 
@@ -87,6 +88,17 @@ export function reviewPairs({ content, result }: QuestionOf<'MatchPairs'>): Pair
       isCorrect: submitted !== null && submitted === expected,
     }
   })
+}
+
+/** The sentence with its main answer in the blank; null when either is missing. */
+export function getFilledSentence(
+  { content }: QuestionOf<'FillBlank'>,
+  { answerKey }: QuestionResult,
+): string | null {
+  const answer = answerKey.acceptedAnswers?.[0]
+  if (!answer || !/_{3,}/.test(content.sentence)) return null
+  // A function: "$" has a special meaning in a replacement string.
+  return content.sentence.replace(/_{3,}/, () => answer)
 }
 
 /** One line identifying a question in the result list. */

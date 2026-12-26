@@ -1,12 +1,10 @@
 import { defineRoutes, lazyPage } from '@/lib/router'
-import { ExerciseGate } from './components/exercise-gate'
+import { EXERCISE_PERMISSION } from './constants'
 
 export const exerciseRoutes = defineRoutes([
   {
     path: '/exercises',
-    handle: { breadcrumb: 'Bài tập' },
-    // Not `handle.permission`: it would show the 403 page while permissions are loading.
-    Component: ExerciseGate,
+    handle: { breadcrumb: 'Bài tập', permission: EXERCISE_PERMISSION },
     children: [
       {
         index: true,

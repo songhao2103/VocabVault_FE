@@ -26,18 +26,22 @@ function validate(body: UserBody, currentId?: string): Record<string, string[]> 
 }
 
 export const usersHandlers = [
-  // Permissions of the signed-in user: the mock grants the AI assistant.
+  // Permissions of the signed-in user: the mock grants every page.
   http.get(apiUrl('/users/me/permissions'), () =>
-    ok([
-      {
-        id: 'perm-ai-use',
-        code: 'AiAssistant.Use',
-        name: 'Use AI assistant',
-        resource: 'AiAssistant',
-        action: 'Use',
-        description: null,
-      },
-    ]),
+    ok(
+      [
+        'AiAssistant.Use',
+        'Exercise.Use',
+        'Vocabulary.View',
+        'Vocabulary.Create',
+        'User.View',
+        'UserAccess.View',
+        'Role.View',
+      ].map((code) => {
+        const [resource, action] = code.split('.')
+        return { id: `perm-${code}`, code, name: code, resource, action, description: null }
+      }),
+    ),
   ),
   http.get(apiUrl('/roles'), async ({ request }) => {
     const auth = authorize(request)

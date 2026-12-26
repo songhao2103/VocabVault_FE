@@ -15,7 +15,15 @@ import {
   type TranslationIssueType,
 } from './types'
 
+/** Backend permission codes checked by the menu and routes. */
+export const VOCABULARY_PERMISSIONS = {
+  view: 'Vocabulary.View',
+  create: 'Vocabulary.Create',
+} as const
+
 export const WORDS_PATH = '/words'
+/** The word list, filtered (see `WordTable`). */
+export const UNLEARNED_WORDS_PATH = `${WORDS_PATH}?learned=false`
 export const wordPath = (id: string) => `${WORDS_PATH}/${id}`
 export const NEW_WORD_PATH = `${WORDS_PATH}/new`
 export const AI_ASSISTANT_PATH = '/ai-assistant'

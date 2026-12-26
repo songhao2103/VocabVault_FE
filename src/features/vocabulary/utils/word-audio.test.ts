@@ -84,7 +84,11 @@ describe('playPronunciation', () => {
         }
       },
     )
-    vi.stubGlobal('speechSynthesis', { speak, cancel: vi.fn() })
+    vi.stubGlobal('speechSynthesis', {
+      speak,
+      cancel: vi.fn(),
+      getVoices: () => [{ name: 'Test', lang: 'en', localService: true }],
+    })
   })
   afterEach(() => {
     vi.unstubAllGlobals()

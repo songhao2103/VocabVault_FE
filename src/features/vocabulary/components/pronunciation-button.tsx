@@ -6,6 +6,7 @@ import {
   stopPronunciation,
   type PronunciationSource,
 } from '../utils/play-pronunciation'
+import { NoEnglishVoiceError, preloadVoices } from '../utils/speech'
 
 export interface PronunciationButtonProps extends Pick<
   AppButtonProps,
@@ -31,6 +32,7 @@ export function PronunciationButton({
 
   useEffect(() => {
     mounted.current = true
+    preloadVoices()
     return () => {
       mounted.current = false
       if (playing.current) stopPronunciation()
@@ -53,8 +55,12 @@ export function PronunciationButton({
       setStatus('playing')
       playing.current = true
       await playPronunciation(target)
-    } catch {
-      appToast.error('Không phát được âm thanh trên trình duyệt này.')
+    } catch (error) {
+      appToast.error(
+        error instanceof NoEnglishVoiceError
+          ? 'Thiết bị chưa có giọng đọc tiếng Anh.'
+          : 'Không phát được âm thanh trên trình duyệt này.',
+      )
     } finally {
       playing.current = false
       setStatus('idle')

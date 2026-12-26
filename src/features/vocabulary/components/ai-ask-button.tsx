@@ -110,12 +110,12 @@ export function AiAskButton({ field, path, label, senseIndex, exampleIndex }: Ai
   )
 }
 
-/** Puts the "Hỏi AI" icon at the right of an input's label row. */
+/** Puts the "Hỏi AI" icon (and other small buttons) at the right of an input's label row. */
 export function AskAiField({ ask, children }: { ask: ReactNode; children: ReactNode }) {
   return (
     <div className="relative min-w-0">
       {children}
-      <div className="absolute -top-1 right-0">{ask}</div>
+      <div className="absolute -top-1 right-0 flex items-center">{ask}</div>
     </div>
   )
 }

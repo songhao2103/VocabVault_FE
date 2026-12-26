@@ -9,7 +9,7 @@
 | Token + trạng thái phiên (persist `erp.auth`)                                         | `src/stores/auth.store.ts`                                                         |
 | User hiện tại + tập permission đã resolve                                             | `src/stores/user.store.ts`                                                         |
 | Gắn token, refresh, hết phiên                                                         | `src/services/interceptors/*`, `src/services/api/auth-bridge.ts`                   |
-| Guards                                                                                | `src/app/router/route-guards.tsx`                                                  |
+| Guards                                                                                | `src/app/router/route-guards.tsx`, `src/app/providers/permission-provider.tsx`     |
 | Kiểm tra quyền                                                                        | `src/utils/permission.ts`, `usePermission`, `useCan`, `<Can>`, `<PermissionGuard>` |
 
 ## 2. Luồng xác thực
@@ -51,11 +51,11 @@ Chỉ cần sửa `auth.store.ts` và `session.ts`; HTTP layer không đổi.
 
 ## 3. Guards (route)
 
-| Guard              | Hành vi                                                                                                          |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `ProtectedRoute`   | Chưa đăng nhập → `/login?redirect=<url hiện tại>`                                                                |
-| `GuestRoute`       | Đã đăng nhập → chuyển tới `redirect` (đã kiểm tra an toàn bằng `getSafeRedirect`, chặn open redirect) hoặc `/`   |
-| `PermissionOutlet` | Kiểm tra `handle.permission` của **mọi** route đang match; thiếu quyền → hiện trang 403 tại chỗ (giữ nguyên URL) |
+| Guard                | Hành vi                                                                                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ProtectedRoute`     | Chưa đăng nhập → `/login?redirect=<url hiện tại>`                                                                                                                              |
+| `GuestRoute`         | Đã đăng nhập → chuyển tới `redirect` (đã kiểm tra an toàn bằng `getSafeRedirect`, chặn open redirect) hoặc `/`                                                                 |
+| `PermissionProvider` | Bọc mọi trang cần đăng nhập. Chờ tải quyền xong rồi kiểm tra `handle.permission` của **mọi** route đang match; thiếu quyền → redirect sang `/403`; tải quyền lỗi → cho thử lại |
 
 ```ts
 export const userRoutes = defineRoutes([
